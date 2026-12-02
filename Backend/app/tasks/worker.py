@@ -6,6 +6,7 @@ from arq.connections import RedisSettings
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.tasks.orders import fulfill_order, reconcile_payment_orders
+from app.tasks.stats import aggregate_daily_stats, flush_page_views, purge_page_views
 
 
 async def healthcheck_task(ctx: dict[str, Any]) -> str:
@@ -25,9 +26,15 @@ class WorkerSettings:
         healthcheck_task,
         fulfill_order,
         reconcile_payment_orders,
+        flush_page_views,
+        aggregate_daily_stats,
+        purge_page_views,
     ]
     cron_jobs: ClassVar[list[Any]] = [
         cron(reconcile_payment_orders, minute=set(range(0, 60, 2))),
+        cron(flush_page_views, second={0, 30}),
+        cron(aggregate_daily_stats, minute=set(range(0, 60, 10))),
+        cron(purge_page_views, hour={3}, minute={30}),
     ]
     on_startup = startup
     on_shutdown = shutdown

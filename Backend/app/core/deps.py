@@ -1,4 +1,5 @@
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -22,7 +23,10 @@ from app.repositories.payment_state import PaymentStateRepository
 from app.repositories.review import ReviewRepository
 from app.repositories.review_rate_limit import ReviewRateLimitRepository
 from app.repositories.settings import SettingsRepository
+from app.repositories.stats import StatsRepository
+from app.repositories.stats_cache import StatsCacheRepository
 from app.repositories.token import TokenRepository
+from app.repositories.tracking import TrackingRepository
 from app.repositories.video import VideoRepository
 from app.services.admin import AdminService
 from app.services.auth import AuthService, ensure_admin, ensure_super_admin
@@ -36,7 +40,10 @@ from app.services.health import HealthService
 from app.services.order import OrderService
 from app.services.payment_provider import PaymentProviderRegistry, get_payment_registry
 from app.services.settings import SettingsService
+from app.services.stats import StatsService
+from app.services.stats_aggregation import StatsAggregationService
 from app.services.storage import StorageBackend, get_storage_backend
+from app.services.tracking import TrackingService
 from app.services.video import VideoService
 from app.services.video_provider import CloudflareStreamProvider, ExternalUrlProvider
 from app.services.watermark import WatermarkService
@@ -298,6 +305,59 @@ def get_download_service(
     )
 
 
+def get_stats_repository(session: DbSession) -> StatsRepository:
+    return StatsRepository(session)
+
+
+def get_stats_cache_repository(redis: RedisClient) -> StatsCacheRepository:
+    return StatsCacheRepository(redis)
+
+
+def get_tracking_repository(redis: RedisClient) -> TrackingRepository:
+    return TrackingRepository(redis)
+
+
+def get_tracking_service(
+    repository: Annotated[TrackingRepository, Depends(get_tracking_repository)],
+) -> TrackingService:
+    settings = get_settings()
+    return TrackingService(
+        repository,
+        timezone=ZoneInfo(settings.STATS_TIMEZONE),
+        rate_limit_attempts=settings.TRACK_RATE_LIMIT_ATTEMPTS,
+        rate_limit_window_seconds=settings.TRACK_RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+
+def get_stats_service(
+    repository: Annotated[StatsRepository, Depends(get_stats_repository)],
+    cache: Annotated[StatsCacheRepository, Depends(get_stats_cache_repository)],
+) -> StatsService:
+    settings = get_settings()
+    return StatsService(
+        repository,
+        cache,
+        timezone=ZoneInfo(settings.STATS_TIMEZONE),
+        cache_ttl_seconds=settings.STATS_CACHE_TTL_SECONDS,
+        max_range_days=settings.STATS_MAX_RANGE_DAYS,
+        export_batch_size=settings.STATS_EXPORT_BATCH_SIZE,
+    )
+
+
+def get_stats_aggregation_service(
+    repository: Annotated[StatsRepository, Depends(get_stats_repository)],
+    tracking_repository: Annotated[TrackingRepository, Depends(get_tracking_repository)],
+) -> StatsAggregationService:
+    settings = get_settings()
+    return StatsAggregationService(
+        repository,
+        tracking_repository,
+        timezone=ZoneInfo(settings.STATS_TIMEZONE),
+        retention_days=settings.STATS_PAGEVIEW_RETENTION_DAYS,
+        batch_size=settings.STATS_EXPORT_BATCH_SIZE,
+    )
+
+
 def get_optional_access_token(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> str | None:
@@ -338,3 +398,5 @@ DownloadServiceDep = Annotated[DownloadService, Depends(get_download_service)]
 RequireAdminDep = Annotated[User, Depends(require_admin)]
 RequireSuperAdminDep = Annotated[User, Depends(require_super_admin)]
 OptionalAccessTokenDep = Annotated[str | None, Depends(get_optional_access_token)]
+TrackingServiceDep = Annotated[TrackingService, Depends(get_tracking_service)]
+StatsServiceDep = Annotated[StatsService, Depends(get_stats_service)]

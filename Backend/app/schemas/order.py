@@ -57,6 +57,8 @@ class AdminOrderRead(BaseModel):
     payment_url: str | None
     payment_expires_at: datetime | None
     payment_failure_reason: str | None
+    payment_method_used: str | None = None
+    net_amount: int | None = None
     paid_at: datetime | None
     created_at: datetime
 

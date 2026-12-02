@@ -82,6 +82,13 @@ class Settings(BaseSettings):
     IPAY_ENVIRONMENT: Literal["sandbox", "live"] = "sandbox"
     IPAY_WEBHOOK_SECRET: str | None = None
     IPAY_BASE_URL: str = "https://i-pay.money/api/v1"
+    STATS_TIMEZONE: str = "Africa/Niamey"
+    STATS_CACHE_TTL_SECONDS: int = Field(default=60, ge=1)
+    STATS_PAGEVIEW_RETENTION_DAYS: int = Field(default=90, ge=1)
+    STATS_MAX_RANGE_DAYS: int = Field(default=366, ge=1)
+    STATS_EXPORT_BATCH_SIZE: int = Field(default=500, ge=1)
+    TRACK_RATE_LIMIT_ATTEMPTS: int = Field(default=120, ge=1)
+    TRACK_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
 
     @property
     def fake_payments_enabled(self) -> bool:

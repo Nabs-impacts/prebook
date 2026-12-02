@@ -18,6 +18,7 @@ EXEMPT_PREFIXES = (
     "/api/v1/admin",
     "/api/v1/public/settings",
     "/api/v1/webhooks",
+    "/api/v1/track",
 )
 
 SettingsProvider = Callable[[], Awaitable[SiteSettings]]

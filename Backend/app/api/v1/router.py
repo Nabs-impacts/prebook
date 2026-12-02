@@ -8,6 +8,8 @@ from app.api.v1.endpoints import (
     health,
     orders,
     settings,
+    stats,
+    tracking,
     videos,
 )
 
@@ -29,3 +31,5 @@ api_router.include_router(orders.webhooks_router, tags=["webhooks"])
 api_router.include_router(downloads.public_router, tags=["downloads"])
 api_router.include_router(downloads.admin_router, tags=["downloads"])
 api_router.include_router(downloads.watermarks_router, tags=["watermarks"])
+api_router.include_router(tracking.public_router, tags=["tracking"])
+api_router.include_router(stats.admin_router, tags=["stats"])

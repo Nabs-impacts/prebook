@@ -12,7 +12,7 @@
 | 6. Upload vidéo | Terminée |
 | 7. Commandes et paiements | Terminée |
 | 8. Tatouage PDF et téléchargement sécurisé | Terminée |
-| 9. Statistiques admin | À faire |
+| 9. Statistiques admin | Terminée |
 | 10. Optimisation et tests | À faire |
 
 ## Décisions prises
@@ -110,7 +110,7 @@
 
 ## Prochaine étape
 
-Étape 9 : statistiques admin.
+Étape 10 : optimisation et tests.
 
 ## Décisions de l'étape 8
 
@@ -126,3 +126,23 @@
 - Migration `e4f6a8b0c2d4` : enum `fulfillment_status`, colonne `orders.fulfillment_status`, `download_tokens.created_at` et `revoked_at`, table `download_events`, unicité du fichier tatoué par commande et nouvelles valeurs d'audit. Validée en upgrade, downgrade puis upgrade sur PostgreSQL.
 - Tests pytest portés à 112 (1 skip sandbox optionnel) : tatouage visible et invisible, trace après suppression des métadonnées, fichiers différents par achat, idempotence, exclusion des commandes en revue manuelle ou remboursées, expiration et quota, concurrence sur le dernier téléchargement, révocation après remboursement, renvoi générique, droits admin, régénération, révocation et traçage admin.
 - Validation finale de l'étape 8 : `ruff check`, `ruff format --check`, `mypy app tests`, `pytest` (112 tests), et `alembic upgrade`, `downgrade -1`, `upgrade head`, `alembic check`.
+
+
+## Décisions de l'étape 9
+
+- Tracking public `POST /api/v1/track/pageview` en `204`, exempté de maintenance, avec validation stricte et normalisation du chemin : query string et fragment supprimés, UUID, identifiants numériques et hex longs remplacés par `:id`, slashes multiples compactés.
+- Aucune IP brute ni cookie : `visitor_hash = HMAC-SHA256(sel journalier, IP + user-agent)`. Le sel est aléatoire, stocké dans Redis sous `stats:visitor_salt:{date}` avec un TTL de 48 h, donc le hash change chaque jour et n'est pas corrélable dans le temps.
+- Le referrer est réduit à son domaine (`www.` retiré) avant stockage, ou `None` pour un accès direct. Les user-agents de bots connus sont ignorés silencieusement.
+- Rate limiting Redis par IP (`TRACK_RATE_LIMIT_ATTEMPTS`, `TRACK_RATE_LIMIT_WINDOW_SECONDS`) : au-delà de la limite, l'événement est abandonné mais la réponse reste `204`.
+- L'endpoint n'écrit jamais en base : il pousse un événement JSON dans la liste Redis `stats:pageviews:queue`. Toute erreur Redis est journalisée sans IP et absorbée pour ne jamais casser le site.
+- Tâche ARQ `flush_page_views` toutes les 30 secondes : lecture par lot, insertion groupée dans `page_views`, commit puis `LTRIM`. Une tâche `aggregate_daily_stats` tourne toutes les 10 minutes sur le jour courant et la veille ; `purge_page_views` supprime quotidiennement les `PageView` de plus de 90 jours (`STATS_PAGEVIEW_RETENTION_DAYS`).
+- Table `daily_stats` avec index unique `(date, ebook_id) NULLS NOT DISTINCT` pour que la ligne globale (`ebook_id NULL`) soit unique, et upsert `ON CONFLICT` idempotent. L'agrégation recalcule les valeurs complètes au lieu de les incrémenter, donc une relance ne double rien.
+- Les limites de jours utilisent `STATS_TIMEZONE` (défaut `Africa/Niamey`) via `zoneinfo`, avec conversion en UTC pour interroger les colonnes `timestamptz`. La dépendance `tzdata` garantit le fuseau dans l'image Docker.
+- Les ventes sont comptées par `paid_at` ; les commandes créées par `created_at`. `revenue` stocke le brut payé et `refunded_amount` les remboursements ; le net est `revenue - refunded_amount`. Une commande remboursée reste comptée dans `orders_paid` et alimente `orders_refunded`.
+- `Order.payment_method_used` et `Order.net_amount` sont ajoutés par la migration `b6e8f0a2c4d6` et alimentés depuis le webhook iPay (`data.payment_method`, `data.net_amount`) avec repli sur la vérification de transaction.
+- Les endpoints admin `/api/v1/admin/stats/*` sont protégés par `require_admin`, avec `from`/`to` (30 derniers jours par défaut), plafond de période, cache Redis de 60 s et fusion du jour courant calculé en direct. L'export CSV est réservé au `super_admin` et streamé par lots.
+- Pages et referrers utilisent des requêtes `PageView` bornées à la période demandée (index `created_at`, `path` et `created_at + referrer`), sans scan complet de la table. Les autres agrégats passent par `daily_stats`, sauf le jour courant.
+- Index ajoutés ou confirmés : `page_views.created_at`, `page_views.path`, `page_views.created_at + referrer`, `orders.paid_at`, `orders.status`, `daily_stats.date`. Les plans `EXPLAIN` confirment l'usage des index avec `enable_seqscan=off`.
+- Migration `b6e8f0a2c4d6` validée par `alembic upgrade`, `downgrade -1`, `upgrade head` et `alembic check`. Test manuel d'upsert avec `NULLS NOT DISTINCT` réussi sur PostgreSQL 16.
+- Tests pytest portés à 128 (1 skip sandbox optionnel) : normalisation du chemin et du referrer, bots, rate limiting, sel journalier, absence d'accès base dans la requête, insertion par lot, idempotence de l'agrégation, frontière de fuseau horaire, remboursements soustraits, jours vides à zéro, comparaison de période, cache, droits admin/super_admin sur l'export, purge de rétention et webhook qui renseigne `payment_method_used` et `net_amount`.
+- Validation finale de l'étape 9 : `ruff format`, `ruff check`, `mypy app tests`, `pytest` (128 passed, 1 skipped), `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` et `EXPLAIN`.

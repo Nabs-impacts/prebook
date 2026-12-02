@@ -448,11 +448,21 @@ class OrderService:
             amount = transaction.amount if transaction.amount is not None else link.amount
         else:
             amount = link.amount
+        net_amount = (
+            transaction.net_amount
+            if transaction is not None and transaction.net_amount is not None
+            else event.net_amount
+        )
+        payment_method = (
+            transaction.payment_method
+            if transaction is not None and transaction.payment_method is not None
+            else event.payment_method
+        )
         return ProviderStatus(
             status=ProviderPaymentStatus.SUCCEEDED,
             amount=amount,
-            net_amount=transaction.net_amount if transaction is not None else None,
-            payment_method=transaction.payment_method if transaction is not None else None,
+            net_amount=net_amount,
+            payment_method=payment_method,
         )
 
     async def _handle_verified_success(
@@ -462,6 +472,7 @@ class OrderService:
     ) -> None:
         if OrderStatus.PAID not in ALLOWED_TRANSITIONS[order.status]:
             return
+        self._record_payment_details(order, verified.net_amount, verified.payment_method)
         amount = verified.amount
         if amount is None or amount < order.amount:
             await self._mark_manual_review(order, amount)
@@ -494,6 +505,7 @@ class OrderService:
             OrderStatus.EXPIRED,
             OrderStatus.MANUAL_REVIEW,
         ):
+            self._record_payment_details(order, event.net_amount, event.payment_method)
             order.payment_failure_reason = event.failure_reason or (
                 status.failure_reason if status is not None else None
             )
@@ -554,6 +566,7 @@ class OrderService:
         if status.status is ProviderPaymentStatus.SUCCEEDED:
             if OrderStatus.PAID not in ALLOWED_TRANSITIONS[order.status]:
                 return False
+            self._record_payment_details(order, status.net_amount, status.payment_method)
             if status.amount is None or status.amount < order.amount:
                 await self._mark_manual_review(order, status.amount)
                 return True
@@ -653,6 +666,17 @@ class OrderService:
             )
         return True
 
+    def _record_payment_details(
+        self,
+        order: Order,
+        net_amount: int | None,
+        payment_method: str | None,
+    ) -> None:
+        if net_amount is not None:
+            order.net_amount = net_amount
+        if payment_method:
+            order.payment_method_used = payment_method[:50]
+
     def _normalize_idempotency_key(self, idempotency_key: str | None) -> str | None:
         if idempotency_key is None:
             return None
@@ -720,6 +744,8 @@ class OrderService:
             payment_url=order.payment_url,
             payment_expires_at=order.payment_expires_at,
             payment_failure_reason=order.payment_failure_reason,
+            payment_method_used=order.payment_method_used,
+            net_amount=order.net_amount,
             paid_at=order.paid_at,
             created_at=order.created_at,
         )

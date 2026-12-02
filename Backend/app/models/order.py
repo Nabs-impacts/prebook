@@ -32,6 +32,7 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         Index("ix_orders_user_id_created_at", "user_id", "created_at"),
         Index("ix_orders_ebook_id_created_at", "ebook_id", "created_at"),
         Index("ix_orders_ebook_id_status", "ebook_id", "status"),
+        Index("ix_orders_status", "status"),
         Index("ix_orders_status_created_at", "status", "created_at"),
         Index("ix_orders_buyer_email", "buyer_email"),
         Index("ix_orders_paid_at", "paid_at"),
@@ -78,6 +79,8 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         nullable=True,
     )
     payment_failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    payment_method_used: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    net_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     fulfillment_status: Mapped[FulfillmentStatus] = mapped_column(
         Enum(
