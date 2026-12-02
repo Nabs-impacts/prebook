@@ -50,6 +50,15 @@ class AdminUpdate(BaseModel):
         return self
 
 
+class AdminPasswordReset(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        return validate_password(value)
+
+
 class AdminRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

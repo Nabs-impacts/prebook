@@ -27,6 +27,16 @@ def get_engine() -> AsyncEngine:
             pool_size=settings.DB_POOL_SIZE,
             max_overflow=settings.DB_MAX_OVERFLOW,
             pool_recycle=settings.DB_POOL_RECYCLE_SECONDS,
+            pool_timeout=settings.DB_POOL_TIMEOUT_SECONDS,
+            connect_args={
+                "server_settings": {
+                    "statement_timeout": str(settings.DB_STATEMENT_TIMEOUT_MS),
+                    "idle_in_transaction_session_timeout": str(
+                        settings.DB_STATEMENT_TIMEOUT_MS * 3
+                    ),
+                    "application_name": "prebook-api",
+                }
+            },
         )
     return _engine
 
@@ -45,10 +55,15 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 def get_redis_client() -> Redis:
     global _redis
     if _redis is None:
+        settings = get_settings()
         pool = ConnectionPool.from_url(
-            get_settings().REDIS_URL,
+            settings.REDIS_URL,
             encoding="utf-8",
             decode_responses=True,
+            max_connections=settings.REDIS_MAX_CONNECTIONS,
+            socket_connect_timeout=settings.REDIS_SOCKET_TIMEOUT_SECONDS,
+            socket_timeout=settings.REDIS_SOCKET_TIMEOUT_SECONDS,
+            health_check_interval=30,
         )
         _redis = Redis(connection_pool=pool)
     return _redis

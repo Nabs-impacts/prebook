@@ -3,10 +3,37 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+WEAK_SECRET_KEYS = {
+    "change-me",
+    "changeme",
+    "change-me-in-production",
+    "change-me-in-production-please-use-32-chars-min",
+    "secret",
+    "secret-key",
+    "development-secret-key",
+    "test-secret-key-with-at-least-32-characters",
+    "your-secret-key",
+    "your-secret-key-with-at-least-32-characters",
+}
+PRODUCTION_REQUIRED_FIELDS = (
+    "IPAY_SECRET_KEY",
+    "IPAY_WEBHOOK_SECRET",
+    "SMTP_HOST",
+    "SMTP_USERNAME",
+    "SMTP_PASSWORD",
+)
+R2_REQUIRED_FIELDS = (
+    "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "R2_BUCKET",
+    "R2_PUBLIC_BASE_URL",
+)
 
 
 class Settings(BaseSettings):
@@ -19,6 +46,8 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "Prebook API"
     ENV: Literal["local", "development", "staging", "production", "test"] = "local"
+    DEBUG: bool = False
+    DOCS_ENABLED: bool = True
     SECRET_KEY: str = Field(min_length=32)
     DATABASE_URL: str
     REDIS_URL: str
@@ -30,6 +59,15 @@ class Settings(BaseSettings):
     DB_POOL_SIZE: int = Field(default=10, ge=1)
     DB_MAX_OVERFLOW: int = Field(default=20, ge=0)
     DB_POOL_RECYCLE_SECONDS: int = Field(default=1800, ge=0)
+    DB_POOL_TIMEOUT_SECONDS: float = Field(default=30.0, gt=0)
+    DB_STATEMENT_TIMEOUT_MS: int = Field(default=10000, ge=100)
+    REDIS_MAX_CONNECTIONS: int = Field(default=50, ge=1)
+    REDIS_SOCKET_TIMEOUT_SECONDS: float = Field(default=5.0, gt=0)
+    REQUEST_MAX_BYTES: int = Field(default=60 * 1024 * 1024, ge=1024)
+    HTTP_TIMEOUT_SECONDS: float = Field(default=15.0, gt=0)
+    SECURITY_HSTS_SECONDS: int = Field(default=31536000, ge=0)
+    SENTRY_DSN: str | None = None
+    SENTRY_TRACES_SAMPLE_RATE: float = Field(default=0.0, ge=0.0, le=1.0)
     ACCESS_TOKEN_TTL_MINUTES: int = Field(default=15, ge=1)
     REFRESH_TOKEN_TTL_DAYS: int = Field(default=7, ge=1)
     LOGIN_RATE_LIMIT_ATTEMPTS: int = Field(default=5, ge=1)
@@ -91,6 +129,14 @@ class Settings(BaseSettings):
     TRACK_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
 
     @property
+    def is_production(self) -> bool:
+        return self.ENV == "production"
+
+    @property
+    def docs_enabled(self) -> bool:
+        return self.DOCS_ENABLED and not self.is_production
+
+    @property
     def fake_payments_enabled(self) -> bool:
         return self.PAYMENT_FAKE_ENABLED and self.ENV != "production"
 
@@ -118,6 +164,52 @@ class Settings(BaseSettings):
         if isinstance(value, Sequence) and not isinstance(value, (bytes, bytearray)):
             return [str(origin) for origin in value]
         raise ValueError("CORS_ORIGINS doit être une chaîne ou une séquence")
+
+    @field_validator("CORS_ORIGINS")
+    @classmethod
+    def validate_cors_origins(cls, value: list[str]) -> list[str]:
+        for origin in value:
+            if origin == "*":
+                continue
+            if not origin.startswith(("http://", "https://")):
+                raise ValueError(f"Origine CORS invalide : {origin}")
+            if origin.endswith("/"):
+                raise ValueError(f"Origine CORS sans slash final attendue : {origin}")
+        return value
+
+    @model_validator(mode="after")
+    def validate_production(self) -> "Settings":
+        if not self.is_production:
+            return self
+        if self.DEBUG:
+            raise ValueError("DEBUG doit être désactivé en production.")
+        if self._is_weak_secret(self.SECRET_KEY):
+            raise ValueError("SECRET_KEY est faible ou par défaut, refusez de démarrer en production.")
+        if "*" in self.CORS_ORIGINS:
+            raise ValueError("CORS_ORIGINS ne peut pas contenir '*' en production.")
+        if not self.CORS_ORIGINS:
+            raise ValueError("CORS_ORIGINS doit lister au moins une origine en production.")
+        if self.PAYMENT_FAKE_ENABLED:
+            raise ValueError("PAYMENT_FAKE_ENABLED doit être désactivé en production.")
+        if not self.FRONTEND_BASE_URL.startswith("https://"):
+            raise ValueError("FRONTEND_BASE_URL doit utiliser HTTPS en production.")
+        missing = [name for name in PRODUCTION_REQUIRED_FIELDS if not getattr(self, name)]
+        if self.STORAGE_BACKEND == "r2":
+            missing.extend(name for name in R2_REQUIRED_FIELDS if not getattr(self, name))
+        if missing:
+            raise ValueError(
+                "Variables obligatoires manquantes en production : " + ", ".join(missing)
+            )
+        return self
+
+    @staticmethod
+    def _is_weak_secret(value: str) -> bool:
+        normalized = value.strip().lower()
+        if normalized in WEAK_SECRET_KEYS:
+            return True
+        if normalized.startswith(("change-me", "changeme", "test-", "dev-", "your-")):
+            return True
+        return len(set(normalized)) < 10
 
 
 @lru_cache

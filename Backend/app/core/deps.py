@@ -204,6 +204,7 @@ def get_cloudflare_stream_provider() -> CloudflareStreamProvider:
     return CloudflareStreamProvider(
         settings.CLOUDFLARE_ACCOUNT_ID or "",
         settings.CLOUDFLARE_STREAM_API_TOKEN or "",
+        timeout=settings.HTTP_TIMEOUT_SECONDS,
     )
 
 

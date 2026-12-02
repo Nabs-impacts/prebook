@@ -5,7 +5,12 @@ from collections.abc import Awaitable, Callable
 from app import __version__
 from app.core.config import get_settings
 from app.repositories.health import HealthRepository
-from app.schemas.health import DependencyStatus, HealthResponse, HealthStatus
+from app.schemas.health import (
+    DependencyStatus,
+    HealthResponse,
+    HealthStatus,
+    LivenessResponse,
+)
 
 PROBE_TIMEOUT_SECONDS = 3.0
 
@@ -13,6 +18,14 @@ PROBE_TIMEOUT_SECONDS = 3.0
 class HealthService:
     def __init__(self, repository: HealthRepository) -> None:
         self._repository = repository
+
+    def liveness(self) -> LivenessResponse:
+        settings = get_settings()
+        return LivenessResponse(
+            status=HealthStatus.OK,
+            env=settings.ENV,
+            version=__version__,
+        )
 
     async def check(self) -> HealthResponse:
         database, redis = await asyncio.gather(

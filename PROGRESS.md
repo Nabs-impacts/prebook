@@ -14,6 +14,8 @@
 | 8. Tatouage PDF et téléchargement sécurisé | Terminée |
 | 9. Statistiques admin | Terminée |
 | 10. Optimisation et tests | À faire |
+| 11. Frontend utilisateur (`Frontend/Frontend-user`) | Terminée |
+| 12. Frontend admin (`Frontend/Frontend-admin`) | Terminée |
 
 ## Décisions prises
 
@@ -146,3 +148,25 @@
 - Migration `b6e8f0a2c4d6` validée par `alembic upgrade`, `downgrade -1`, `upgrade head` et `alembic check`. Test manuel d'upsert avec `NULLS NOT DISTINCT` réussi sur PostgreSQL 16.
 - Tests pytest portés à 128 (1 skip sandbox optionnel) : normalisation du chemin et du referrer, bots, rate limiting, sel journalier, absence d'accès base dans la requête, insertion par lot, idempotence de l'agrégation, frontière de fuseau horaire, remboursements soustraits, jours vides à zéro, comparaison de période, cache, droits admin/super_admin sur l'export, purge de rétention et webhook qui renseigne `payment_method_used` et `net_amount`.
 - Validation finale de l'étape 9 : `ruff format`, `ruff check`, `mypy app tests`, `pytest` (128 passed, 1 skipped), `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` et `EXPLAIN`.
+
+## Décisions du Frontend utilisateur
+
+- Structure créée à la racine : `Frontend/Frontend-user` (React 19 + TypeScript + Vite + React Router) et dossier `Frontend/Frontend-admin` préparé.
+- Client HTTP typé strictement sur les schémas FastAPI (`/api/v1/public/settings`, `/api/v1/ebooks`, `/api/v1/ebooks/{slug}`, `/api/v1/ebooks/{slug}/reviews`, `/api/v1/orders`, `/api/v1/orders/{public_id}/status`, `/api/v1/downloads/{token}`, `/api/v1/downloads/resend`, `/api/v1/track/pageview`), avec prise en charge de l'enveloppe d'erreur uniforme et du mode maintenance (`503` + réglage `maintenance_mode`).
+- Page d'accueil `/` affichant directement la page de vente complète lorsqu'un seul ebook est publié (ou la grille catalogue sinon), avec aperçu vidéo (`external_url` / `cloudflare_stream`), avis paginés et soumission d'avis modérés.
+- Checkout avec `Idempotency-Key` UUID, respect de `payments_enabled`, redirection vers `/orders/:publicId` avec lien de paiement hébergé (`payment_url`), polling automatique toutes les 5 secondes en statut `pending`, renvoi de lien de téléchargement et page `/downloads/:token` et `/downloads/resend`.
+- Proxy Vite configuré sur `/api` et `/media` vers `http://localhost:8000` (et `VITE_API_BASE_URL` optionnel).
+- Validation : `npm run typecheck` (`tsc -b --noEmit`) et `npm run build` (`vite build`) réussis, aucun commentaire dans le code.
+
+## Décisions du Frontend admin
+
+- Application créée dans `Frontend/Frontend-admin` (React 19 + TypeScript + Vite sur le port `5174`, proxy `/api` et `/media` vers `http://localhost:8000`).
+- Authentification JWT (`login`, `refresh`, `logout`, `me`) avec rotation des refresh tokens gérée de façon centralisée sur `401` sans double consommation concurrente.
+- Pages implémentées et alignées sur les schémas FastAPI :
+  - Statistiques (`overview`, `timeseries`, `ebooks`, `pages`, `referrers`, `payments`, `funnel`, export CSV réservé au `super_admin`).
+  - Ebooks et vidéos (CRUD, publication/dépublication, upload PDF et couverture, URL vidéo externe, upload direct Cloudflare Stream, synchronisation et détachement).
+  - Commandes et DRM (filtres, détail, `recheck`, `refund`, liste/régénération/révocation des tokens et événements de téléchargement, traçage de PDF tatoué).
+  - Modération des avis (`pending`/`approved`/`all`, approbation et suppression).
+  - Réglages du site (`payments_enabled`, `show_reviews_count`, `show_purchases_count`, `maintenance_mode`, `maintenance_message`).
+  - Gestion des administrateurs réservée au `super_admin` (création, activation/désactivation, réinitialisation du mot de passe, suppression).
+- Validation : `npm run typecheck` (`tsc -b --noEmit`) et `npm run build` (`vite build`) réussis, aucun commentaire dans le code.

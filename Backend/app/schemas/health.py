@@ -14,8 +14,11 @@ class DependencyStatus(BaseModel):
     error: str | None = None
 
 
-class HealthResponse(BaseModel):
+class LivenessResponse(BaseModel):
     status: HealthStatus
     env: str
     version: str
+
+
+class HealthResponse(LivenessResponse):
     dependencies: dict[str, DependencyStatus]

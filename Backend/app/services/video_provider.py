@@ -1,3 +1,4 @@
+import ipaddress
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
@@ -81,9 +82,19 @@ class ExternalUrlProvider(VideoProvider):
 
     def parse(self, url: str) -> ExternalVideo:
         parsed = urlparse(url.strip())
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise BadRequestError("L'URL de la vidéo doit utiliser HTTPS.")
+        if parsed.username is not None or parsed.password is not None:
             raise BadRequestError("L'URL de la vidéo est invalide.")
-        host = parsed.netloc.lower().split(":")[0]
+        host = (parsed.hostname or "").lower()
+        if not host:
+            raise BadRequestError("L'URL de la vidéo est invalide.")
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+        if address is not None and not address.is_global:
+            raise BadRequestError("Les adresses IP privées sont interdites.")
         if host in YOUTUBE_HOSTS:
             return self._parse_youtube(parsed)
         if host in VIMEO_HOSTS:
@@ -94,7 +105,7 @@ class ExternalUrlProvider(VideoProvider):
         return self.parse(url).embed_url
 
     def _parse_youtube(self, parsed: ParseResult) -> ExternalVideo:
-        if parsed.netloc.lower().split(":")[0] == "youtu.be":
+        if (parsed.hostname or "").lower() == "youtu.be":
             video_id = parsed.path.strip("/").split("/")[0]
         elif parsed.path.startswith("/watch"):
             video_id = parse_qs(parsed.query).get("v", [""])[0]
@@ -128,10 +139,12 @@ class CloudflareStreamProvider(VideoProvider):
         account_id: str,
         api_token: str,
         base_url: str = CLOUDFLARE_API_BASE_URL,
+        timeout: float = 15.0,
     ) -> None:
         self._account_id = account_id
         self._api_token = api_token
         self._base_url = base_url.rstrip("/")
+        self._timeout = timeout
 
     def _ensure_configured(self) -> None:
         if not self._account_id or not self._api_token:
@@ -153,7 +166,7 @@ class CloudflareStreamProvider(VideoProvider):
             "maxDurationSeconds": max_duration_seconds,
             "maxSizeBytes": max_size_bytes,
         }
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
                 self._url("/direct_upload"),
                 headers=self._headers(),
@@ -168,7 +181,7 @@ class CloudflareStreamProvider(VideoProvider):
 
     async def fetch_metadata(self, provider_video_id: str) -> VideoMetadata:
         self._ensure_configured()
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.get(
                 self._url(f"/{provider_video_id}"),
                 headers=self._headers(),
@@ -177,7 +190,7 @@ class CloudflareStreamProvider(VideoProvider):
 
     async def delete(self, provider_video_id: str) -> None:
         self._ensure_configured()
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.delete(
                 self._url(f"/{provider_video_id}"),
                 headers=self._headers(),
