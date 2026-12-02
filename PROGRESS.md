@@ -170,3 +170,4 @@
   - Réglages du site (`payments_enabled`, `show_reviews_count`, `show_purchases_count`, `maintenance_mode`, `maintenance_message`).
   - Gestion des administrateurs réservée au `super_admin` (création, activation/désactivation, réinitialisation du mot de passe, suppression).
 - Validation : `npm run typecheck` (`tsc -b --noEmit`) et `npm run build` (`vite build`) réussis, aucun commentaire dans le code.
+- Ajout des éléments frontend générés/indésirables au `.gitignore` racine (`node_modules/`, `*.tsbuildinfo`, `.vite/`, caches, journaux npm/yarn/pnpm, rapports de couverture/tests) et désindexation des fichiers `tsconfig.tsbuildinfo` dans `Frontend/Frontend-user` et `Frontend/Frontend-admin`.
