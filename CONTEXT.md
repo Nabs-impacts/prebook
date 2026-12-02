@@ -55,6 +55,12 @@ backend/
 
 Le flux applicatif est router vers service vers repository. Les repositories possèdent les accès base de données, les services portent la logique métier et les routers se limitent à la validation et à la sérialisation HTTP.
 
+## DRM social
+
+Chaque commande payée produit un PDF unique tatoué au nom de l'acheteur. Le tatouage combine une couche visible (pied de page et filigrane diagonal) et une couche invisible (identifiant de 128 bits dans les métadonnées Info et XMP, et dans un texte non rendu répété sur chaque page). Le PDF est chiffré avec un mot de passe propriétaire aléatoire non stocké, et les permissions interdisent la modification et l'extraction.
+
+Ce dispositif est une dissuasion, pas une protection absolue. Un PDF peut toujours être photographié, réimprimé ou modifié avec des outils spécialisés. Le tatouage permet surtout de tracer une fuite vers la commande et l'acheteur d'origine.
+
 ## Fonctionnalités prévues
 
 - DRM social avec tatouage numérique dynamique des PDF par acheteur.

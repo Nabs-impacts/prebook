@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.download_token import DownloadToken
@@ -113,7 +113,14 @@ class OrderRepository:
         return list(result)
 
     async def revoke_download_tokens(self, order_id: UUID) -> None:
-        await self._session.execute(delete(DownloadToken).where(DownloadToken.order_id == order_id))
+        await self._session.execute(
+            update(DownloadToken)
+            .where(
+                DownloadToken.order_id == order_id,
+                DownloadToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=func.now())
+        )
 
     async def list_admin(
         self,

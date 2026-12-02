@@ -11,6 +11,8 @@ from app.db.session import get_redis_client, get_session
 from app.models.user import User
 from app.repositories.admin import AdminRepository
 from app.repositories.catalog_cache import CatalogCacheRepository
+from app.repositories.download import DownloadRepository
+from app.repositories.download_rate_limit import DownloadRateLimitRepository
 from app.repositories.ebook import EbookRepository
 from app.repositories.health import HealthRepository
 from app.repositories.login_attempt import LoginAttemptRepository
@@ -24,7 +26,12 @@ from app.repositories.token import TokenRepository
 from app.repositories.video import VideoRepository
 from app.services.admin import AdminService
 from app.services.auth import AuthService, ensure_admin, ensure_super_admin
+from app.services.delivery import DeliveryTokenService
+from app.services.download import DownloadService
 from app.services.ebook import EbookService
+from app.services.email import EmailSender
+from app.services.email import get_email_sender as build_email_sender
+from app.services.fulfillment import FulfillmentService
 from app.services.health import HealthService
 from app.services.order import OrderService
 from app.services.payment_provider import PaymentProviderRegistry, get_payment_registry
@@ -32,6 +39,7 @@ from app.services.settings import SettingsService
 from app.services.storage import StorageBackend, get_storage_backend
 from app.services.video import VideoService
 from app.services.video_provider import CloudflareStreamProvider, ExternalUrlProvider
+from app.services.watermark import WatermarkService
 from app.tasks.queue import ArqTaskQueue, TaskQueue
 
 DbSession = Annotated[AsyncSession, Depends(get_session)]
@@ -218,6 +226,78 @@ def get_video_service(
     )
 
 
+def get_download_repository(session: DbSession) -> DownloadRepository:
+    return DownloadRepository(session)
+
+
+def get_download_rate_limit_repository(redis: RedisClient) -> DownloadRateLimitRepository:
+    return DownloadRateLimitRepository(redis)
+
+
+def get_email_sender() -> EmailSender:
+    return build_email_sender()
+
+
+def get_watermark_service() -> WatermarkService:
+    return WatermarkService(get_settings().WATERMARK_MAX_SOURCE_BYTES)
+
+
+def get_delivery_token_service(
+    download_repository: Annotated[DownloadRepository, Depends(get_download_repository)],
+    email_sender: Annotated[EmailSender, Depends(get_email_sender)],
+) -> DeliveryTokenService:
+    settings = get_settings()
+    return DeliveryTokenService(
+        download_repository,
+        email_sender,
+        token_ttl_days=settings.DOWNLOAD_TOKEN_TTL_DAYS,
+        max_downloads=settings.DOWNLOAD_MAX_DOWNLOADS,
+        base_url=settings.download_base_url,
+    )
+
+
+def get_fulfillment_service(
+    download_repository: Annotated[DownloadRepository, Depends(get_download_repository)],
+    admin_repository: Annotated[AdminRepository, Depends(get_admin_repository)],
+    storage_backend: Annotated[StorageBackend, Depends(get_storage_backend)],
+    watermark_service: Annotated[WatermarkService, Depends(get_watermark_service)],
+    token_service: Annotated[DeliveryTokenService, Depends(get_delivery_token_service)],
+) -> FulfillmentService:
+    return FulfillmentService(
+        download_repository,
+        admin_repository,
+        storage_backend,
+        watermark_service,
+        token_service,
+    )
+
+
+def get_download_service(
+    download_repository: Annotated[DownloadRepository, Depends(get_download_repository)],
+    rate_limit_repository: Annotated[
+        DownloadRateLimitRepository, Depends(get_download_rate_limit_repository)
+    ],
+    admin_repository: Annotated[AdminRepository, Depends(get_admin_repository)],
+    storage_backend: Annotated[StorageBackend, Depends(get_storage_backend)],
+    watermark_service: Annotated[WatermarkService, Depends(get_watermark_service)],
+    token_service: Annotated[DeliveryTokenService, Depends(get_delivery_token_service)],
+) -> DownloadService:
+    settings = get_settings()
+    return DownloadService(
+        download_repository,
+        rate_limit_repository,
+        admin_repository,
+        storage_backend,
+        watermark_service,
+        token_service,
+        resend_rate_limit_attempts=settings.DOWNLOAD_RESEND_RATE_LIMIT_ATTEMPTS,
+        resend_rate_limit_window_seconds=settings.DOWNLOAD_RESEND_RATE_LIMIT_WINDOW_SECONDS,
+        presigned_ttl_seconds=settings.PRESIGNED_URL_TTL_SECONDS,
+        max_trace_bytes=settings.WATERMARK_MAX_TRACE_BYTES,
+        ip_hash_salt=settings.SECRET_KEY,
+    )
+
+
 def get_optional_access_token(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> str | None:
@@ -254,6 +334,7 @@ SettingsServiceDep = Annotated[SettingsService, Depends(get_settings_service)]
 EbookServiceDep = Annotated[EbookService, Depends(get_ebook_service)]
 VideoServiceDep = Annotated[VideoService, Depends(get_video_service)]
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
+DownloadServiceDep = Annotated[DownloadService, Depends(get_download_service)]
 RequireAdminDep = Annotated[User, Depends(require_admin)]
 RequireSuperAdminDep = Annotated[User, Depends(require_super_admin)]
 OptionalAccessTokenDep = Annotated[str | None, Depends(get_optional_access_token)]

@@ -30,10 +30,27 @@ class StorageBackend(ABC):
     async def save_pdf(self, content: bytes, extension: str) -> StoredFile: ...
 
     @abstractmethod
+    async def save_watermarked(self, content: bytes, extension: str) -> StoredFile: ...
+
+    @abstractmethod
     async def save_cover(self, content: bytes, extension: str) -> StoredFile: ...
 
     @abstractmethod
+    async def read(self, key: str) -> bytes: ...
+
+    @abstractmethod
     async def delete(self, key: str) -> None: ...
+
+    def iter_download(self, key: str) -> AsyncIterator[bytes]:
+        raise NotImplementedError
+
+    async def download_url(
+        self,
+        key: str,
+        expires_in_seconds: int | None = None,
+        filename: str | None = None,
+    ) -> str | None:
+        return None
 
     async def presigned_download_url(
         self,
@@ -65,6 +82,7 @@ class LocalStorageBackend(StorageBackend):
 
     def ensure_directories(self) -> None:
         (self._private_dir / "pdfs").mkdir(parents=True, exist_ok=True)
+        (self._private_dir / "watermarked").mkdir(parents=True, exist_ok=True)
         (self._public_dir / "covers").mkdir(parents=True, exist_ok=True)
 
     async def save_pdf(self, content: bytes, extension: str) -> StoredFile:
@@ -73,6 +91,35 @@ class LocalStorageBackend(StorageBackend):
         target = self._private_dir / relative_key
         await asyncio.to_thread(target.write_bytes, content)
         return StoredFile(key=relative_key, url=None)
+
+    async def save_watermarked(self, content: bytes, extension: str) -> StoredFile:
+        name = f"{uuid4().hex}{extension}"
+        relative_key = f"watermarked/{name}"
+        target = self._private_dir / relative_key
+        await asyncio.to_thread(target.write_bytes, content)
+        return StoredFile(key=relative_key, url=None)
+
+    async def read(self, key: str) -> bytes:
+        target = self._resolve_private(key)
+        return await asyncio.to_thread(target.read_bytes)
+
+    async def iter_download(self, key: str) -> AsyncIterator[bytes]:
+        target = self._resolve_private(key)
+        handle = await asyncio.to_thread(target.open, "rb")
+        try:
+            while True:
+                chunk = await asyncio.to_thread(handle.read, 64 * 1024)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            await asyncio.to_thread(handle.close)
+
+    def _resolve_private(self, key: str) -> Path:
+        target = (self._private_dir / key).resolve()
+        if not target.is_relative_to(self._private_dir):
+            raise ValueError("Clé de stockage invalide.")
+        return target
 
     async def save_cover(self, content: bytes, extension: str) -> StoredFile:
         name = f"{uuid4().hex}{extension}"
@@ -134,6 +181,17 @@ class R2StorageBackend(StorageBackend):
         await self._put(key, content, "application/pdf")
         return StoredFile(key=key, url=None)
 
+    async def save_watermarked(self, content: bytes, extension: str) -> StoredFile:
+        key = f"watermarked/{uuid4().hex}{extension}"
+        await self._put(key, content, "application/pdf")
+        return StoredFile(key=key, url=None)
+
+    async def read(self, key: str) -> bytes:
+        async with self._client() as client:
+            response = await client.get_object(Bucket=self._bucket, Key=key)
+            body = await response["Body"].read()
+            return bytes(body)
+
     async def save_cover(self, content: bytes, extension: str) -> StoredFile:
         key = f"covers/{uuid4().hex}{extension}"
         content_type = COVER_CONTENT_TYPES.get(extension, "application/octet-stream")
@@ -144,19 +202,33 @@ class R2StorageBackend(StorageBackend):
         async with self._client() as client:
             await client.delete_object(Bucket=self._bucket, Key=key)
 
+    async def download_url(
+        self,
+        key: str,
+        expires_in_seconds: int | None = None,
+        filename: str | None = None,
+    ) -> str | None:
+        ttl = expires_in_seconds if expires_in_seconds is not None else self._presigned_ttl_seconds
+        params: dict[str, str] = {"Bucket": self._bucket, "Key": key}
+        if filename is not None:
+            params["ResponseContentDisposition"] = f'attachment; filename="{filename}"'
+        async with self._client() as client:
+            url = await client.generate_presigned_url(
+                "get_object",
+                Params=params,
+                ExpiresIn=ttl,
+            )
+        return str(url)
+
     async def presigned_download_url(
         self,
         key: str,
         expires_in_seconds: int | None = None,
     ) -> str:
-        ttl = expires_in_seconds if expires_in_seconds is not None else self._presigned_ttl_seconds
-        async with self._client() as client:
-            url = await client.generate_presigned_url(
-                "get_object",
-                Params={"Bucket": self._bucket, "Key": key},
-                ExpiresIn=ttl,
-            )
-        return str(url)
+        url = await self.download_url(key, expires_in_seconds)
+        if url is None:
+            raise NotImplementedError
+        return url
 
 
 def _require(value: str | None, name: str) -> str:

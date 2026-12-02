@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from math import ceil
 from uuid import UUID, uuid4
@@ -203,6 +203,7 @@ class InMemoryOrderRepository:
         self._idempotency: dict[str, Order] = {}
         self._provider_references: dict[tuple[str, str], Order] = {}
         self.revoked_order_ids: set[UUID] = set()
+        self.on_revoke: Callable[[UUID], Awaitable[None]] | None = None
 
     async def count_paid_by_ebook(self, ebook_id: UUID) -> int:
         self.count_paid_by_ebook_calls += 1
@@ -253,6 +254,8 @@ class InMemoryOrderRepository:
 
     async def revoke_download_tokens(self, order_id: UUID) -> None:
         self.revoked_order_ids.add(order_id)
+        if self.on_revoke is not None:
+            await self.on_revoke(order_id)
 
     async def list_admin(
         self,

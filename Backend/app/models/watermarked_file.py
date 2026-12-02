@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Index, String
+from sqlalchemy import ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -13,7 +13,10 @@ if TYPE_CHECKING:
 
 class WatermarkedFile(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "watermarked_files"
-    __table_args__ = (Index("ix_watermarked_files_order_id", "order_id"),)
+    __table_args__ = (
+        Index("ix_watermarked_files_order_id", "order_id"),
+        UniqueConstraint("order_id", name="uq_watermarked_files_order_id"),
+    )
 
     order_id: Mapped[UUID] = mapped_column(
         ForeignKey("orders.id", ondelete="CASCADE"),

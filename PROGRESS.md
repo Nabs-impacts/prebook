@@ -11,7 +11,7 @@
 | 5. Catalogue et avis | Terminée |
 | 6. Upload vidéo | Terminée |
 | 7. Commandes et paiements | Terminée |
-| 8. Tatouage PDF et téléchargement sécurisé | À faire |
+| 8. Tatouage PDF et téléchargement sécurisé | Terminée |
 | 9. Statistiques admin | À faire |
 | 10. Optimisation et tests | À faire |
 
@@ -110,4 +110,19 @@
 
 ## Prochaine étape
 
-Étape 8 : tatouage PDF et téléchargement sécurisé, avec implémentation de la tâche ARQ `fulfill_order`.
+Étape 9 : statistiques admin.
+
+## Décisions de l'étape 8
+
+- `WatermarkService` combine `pypdf` pour la fusion page par page d'une surcouche `reportlab`, puis `pikepdf` pour les métadonnées et le chiffrement. Le tatouage visible contient le nom, l'email masqué et le début de l'identifiant de commande ; le tatouage invisible combine les métadonnées Info/XMP et un texte non rendu `PBWM:{watermark_id}` répété sur chaque page.
+- Le PDF final est chiffré avec un mot de passe propriétaire aléatoire non stocké et un mot de passe utilisateur vide. Les permissions interdisent la modification et l'extraction. C'est une dissuasion documentée dans `CONTEXT.md`, pas une protection absolue.
+- Le travail PDF s'exécute dans un thread via `asyncio.to_thread` et la taille maximale du PDF source est configurable par `WATERMARK_MAX_SOURCE_BYTES`.
+- `fulfill_order` est idempotente : verrou de ligne sur la commande, sortie immédiate hors statut `paid`, réutilisation d'un `WatermarkedFile` existant et de `Order.fulfillment_status = done`. ARQ réessaie avec un backoff exponentiel et marque `failed` avec audit après la dernière tentative.
+- Les tokens de téléchargement utilisent 32 octets URL-safe, seul leur hash SHA-256 est stocké, avec une durée de 7 jours et 5 téléchargements par défaut configurables. La consommation est un `UPDATE` conditionnel atomique qui vérifie expiration, révocation et quota.
+- `DownloadEvent` enregistre le token, la commande, le hash d'IP et le user-agent à chaque téléchargement. Un remboursement révoque les tokens existants via la méthode déjà utilisée par les paiements.
+- Le renvoi de lien est limité par IP et par commande dans Redis, révoque les anciens tokens et répond toujours de façon générique.
+- Le backend local streame le fichier tatoué depuis le dossier privé ; R2 renvoie une redirection 302 vers une URL présignée courte avec `Content-Disposition` et `Cache-Control: no-store`.
+- L'email de livraison utilise `EmailSender` avec `SMTPEmailSender` (`aiosmtplib`) ou `FakeEmailSender` en test. Les logs ne contiennent ni lien complet ni secret, seulement l'identifiant de commande et l'email masqué.
+- Migration `e4f6a8b0c2d4` : enum `fulfillment_status`, colonne `orders.fulfillment_status`, `download_tokens.created_at` et `revoked_at`, table `download_events`, unicité du fichier tatoué par commande et nouvelles valeurs d'audit. Validée en upgrade, downgrade puis upgrade sur PostgreSQL.
+- Tests pytest portés à 112 (1 skip sandbox optionnel) : tatouage visible et invisible, trace après suppression des métadonnées, fichiers différents par achat, idempotence, exclusion des commandes en revue manuelle ou remboursées, expiration et quota, concurrence sur le dernier téléchargement, révocation après remboursement, renvoi générique, droits admin, régénération, révocation et traçage admin.
+- Validation finale de l'étape 8 : `ruff check`, `ruff format --check`, `mypy app tests`, `pytest` (112 tests), et `alembic upgrade`, `downgrade -1`, `upgrade head`, `alembic check`.

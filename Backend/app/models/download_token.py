@@ -15,13 +15,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.mixins import UUIDPrimaryKeyMixin
+from app.models.mixins import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
     from app.models.order import Order
 
 
-class DownloadToken(UUIDPrimaryKeyMixin, Base):
+class DownloadToken(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "download_tokens"
     __table_args__ = (
         Index("ix_download_tokens_order_id", "order_id"),
@@ -48,6 +48,7 @@ class DownloadToken(UUIDPrimaryKeyMixin, Base):
         default=0,
         server_default=text("0"),
     )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     order: Mapped["Order"] = relationship(
         back_populates="download_tokens",

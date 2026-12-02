@@ -63,6 +63,21 @@ class Settings(BaseSettings):
     PAYMENT_FAKE_ENABLED: bool = True
     PAYMENT_FAKE_WEBHOOK_SECRET: str = "fake-webhook-secret"
     FRONTEND_BASE_URL: str = "https://prebook.example"
+    DOWNLOAD_URL_BASE: str | None = None
+    DOWNLOAD_TOKEN_TTL_DAYS: int = Field(default=7, ge=1)
+    DOWNLOAD_MAX_DOWNLOADS: int = Field(default=5, ge=1)
+    DOWNLOAD_RESEND_RATE_LIMIT_ATTEMPTS: int = Field(default=3, ge=1)
+    DOWNLOAD_RESEND_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=3600, ge=1)
+    WATERMARK_MAX_SOURCE_BYTES: int = Field(default=50 * 1024 * 1024, ge=1)
+    WATERMARK_MAX_TRACE_BYTES: int = Field(default=20 * 1024 * 1024, ge=1)
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = Field(default=587, ge=1, le=65535)
+    SMTP_USERNAME: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM: str = "Prebook <no-reply@prebook.example>"
+    SMTP_STARTTLS: bool = True
+    SMTP_SSL: bool = False
+    SMTP_TIMEOUT_SECONDS: int = Field(default=30, ge=1)
     IPAY_SECRET_KEY: str | None = None
     IPAY_ENVIRONMENT: Literal["sandbox", "live"] = "sandbox"
     IPAY_WEBHOOK_SECRET: str | None = None
@@ -71,6 +86,11 @@ class Settings(BaseSettings):
     @property
     def fake_payments_enabled(self) -> bool:
         return self.PAYMENT_FAKE_ENABLED and self.ENV != "production"
+
+    @property
+    def download_base_url(self) -> str:
+        base = self.DOWNLOAD_URL_BASE or f"{self.FRONTEND_BASE_URL.rstrip('/')}/api/v1"
+        return base.rstrip("/")
 
     @property
     def storage_private_dir(self) -> Path:

@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.models.enums import OrderStatus, enum_values
+from app.models.enums import FulfillmentStatus, OrderStatus, enum_values
 from app.models.mixins import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
@@ -35,6 +35,7 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         Index("ix_orders_status_created_at", "status", "created_at"),
         Index("ix_orders_buyer_email", "buyer_email"),
         Index("ix_orders_paid_at", "paid_at"),
+        Index("ix_orders_fulfillment_status", "fulfillment_status"),
         UniqueConstraint("provider", "provider_reference", name="uq_orders_provider_reference"),
         UniqueConstraint("idempotency_key", name="uq_orders_idempotency_key"),
         CheckConstraint("amount >= 0", name="amount_non_negative"),
@@ -78,6 +79,17 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     )
     payment_failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    fulfillment_status: Mapped[FulfillmentStatus] = mapped_column(
+        Enum(
+            FulfillmentStatus,
+            name="fulfillment_status",
+            values_callable=enum_values,
+            native_enum=True,
+        ),
+        nullable=False,
+        default=FulfillmentStatus.PENDING,
+        server_default=FulfillmentStatus.PENDING.value,
+    )
 
     user: Mapped["User | None"] = relationship(back_populates="orders", lazy="raise")
     ebook: Mapped["Ebook"] = relationship(back_populates="orders", lazy="raise")

@@ -17,6 +17,12 @@ class OrderStatus(StrEnum):
     MANUAL_REVIEW = "manual_review"
 
 
+class FulfillmentStatus(StrEnum):
+    PENDING = "pending"
+    DONE = "done"
+    FAILED = "failed"
+
+
 class VideoProviderType(StrEnum):
     CLOUDFLARE_STREAM = "cloudflare_stream"
     EXTERNAL_URL = "external_url"
@@ -39,6 +45,10 @@ class AdminAuditAction(StrEnum):
     PAYMENT_MANUAL_REVIEW = "payment_manual_review"
     ORDER_REFUNDED = "order_refunded"
     ORDER_RECHECKED = "order_rechecked"
+    ORDER_FULFILLMENT_FAILED = "order_fulfillment_failed"
+    DOWNLOAD_TOKEN_REGENERATED = "download_token_regenerated"
+    DOWNLOAD_TOKENS_REVOKED = "download_tokens_revoked"
+    WATERMARK_TRACED = "watermark_traced"
 
 
 def enum_values(enum_type: type[PythonEnum]) -> list[str]:

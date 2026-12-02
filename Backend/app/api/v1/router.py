@@ -1,6 +1,15 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import admins, auth, ebooks, health, orders, settings, videos
+from app.api.v1.endpoints import (
+    admins,
+    auth,
+    downloads,
+    ebooks,
+    health,
+    orders,
+    settings,
+    videos,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
@@ -17,3 +26,6 @@ api_router.include_router(videos.webhooks_router, tags=["webhooks"])
 api_router.include_router(orders.public_router, tags=["orders"])
 api_router.include_router(orders.admin_router, tags=["orders"])
 api_router.include_router(orders.webhooks_router, tags=["webhooks"])
+api_router.include_router(downloads.public_router, tags=["downloads"])
+api_router.include_router(downloads.admin_router, tags=["downloads"])
+api_router.include_router(downloads.watermarks_router, tags=["watermarks"])
