@@ -221,10 +221,18 @@ class OrderService:
     ) -> None:
         provider = self._payment_registry.require(provider_code)
         if not await provider.verify_webhook(request):
+            logger.warning(
+                "payment_webhook_rejected",
+                extra={"extra_fields": {"provider": provider_code, "reason": "signature"}},
+            )
             raise ForbiddenError("Signature de webhook invalide.")
         payload = await self._parse_webhook_body(request)
         event = provider.parse_webhook(payload)
         if event is None:
+            logger.warning(
+                "payment_webhook_rejected",
+                extra={"extra_fields": {"provider": provider_code, "reason": "payload"}},
+            )
             raise BadRequestError("Payload de webhook invalide.")
         background_tasks.add_task(self.process_webhook_event, provider, event)
 

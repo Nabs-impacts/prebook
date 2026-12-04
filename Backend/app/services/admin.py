@@ -7,7 +7,13 @@ from app.models.enums import AdminAuditAction, UserRole
 from app.models.user import User
 from app.repositories.admin import AdminRepository
 from app.repositories.token import TokenRepository
-from app.schemas.admin import AdminCreate, AdminListResponse, AdminRead, AdminUpdate
+from app.schemas.admin import (
+    AdminCreate,
+    AdminListResponse,
+    AdminPasswordReset,
+    AdminRead,
+    AdminUpdate,
+)
 
 SELF_DELETE_MESSAGE = "Un super administrateur ne peut pas se supprimer lui-même."
 SELF_DEACTIVATE_MESSAGE = "Un super administrateur ne peut pas se désactiver lui-même."
@@ -103,6 +109,27 @@ class AdminService:
 
         if password_changed or deactivated:
             await self._token_repository.revoke_all_for_user(target.id)
+        return AdminRead.model_validate(target)
+
+    async def reset_password(
+        self,
+        actor: User,
+        target_id: UUID,
+        data: AdminPasswordReset,
+        ip: str | None,
+    ) -> AdminRead:
+        target = await self._admin_repository.get_by_id(target_id, for_update=True)
+        if target is None:
+            raise NotFoundError("Administrateur introuvable.")
+        target.password_hash = hash_password(data.password)
+        await self._admin_repository.add_audit_log(
+            actor.id,
+            AdminAuditAction.ADMIN_PASSWORD_RESET,
+            target.id,
+            ip,
+        )
+        await self._token_repository.revoke_all_for_user(target.id)
+        await self._admin_repository.commit()
         return AdminRead.model_validate(target)
 
     async def delete_admin(self, actor: User, target_id: UUID, ip: str | None) -> None:

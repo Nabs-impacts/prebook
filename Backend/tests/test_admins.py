@@ -325,3 +325,39 @@ async def test_customer_role_cannot_be_created(
     )
 
     assert response.status_code == 422
+
+
+async def test_super_admin_resets_admin_password(
+    auth_client: AsyncClient,
+    repository: InMemoryAdminRepository,
+) -> None:
+    await seed_user(repository, "super@prebook.io", UserRole.SUPER_ADMIN)
+    target = await seed_user(repository, "admin@prebook.io", UserRole.ADMIN)
+    tokens = await login(auth_client, "super@prebook.io")
+
+    response = await auth_client.post(
+        f"/api/v1/admin/admins/{target.id}/reset-password",
+        headers=auth_header(tokens),
+        json={"password": NEW_PASSWORD},
+    )
+
+    assert response.status_code == 200
+    assert repository.audit_logs[-1].action is AdminAuditAction.ADMIN_PASSWORD_RESET
+    await login(auth_client, "admin@prebook.io", NEW_PASSWORD)
+
+
+async def test_admin_cannot_reset_password(
+    auth_client: AsyncClient,
+    repository: InMemoryAdminRepository,
+) -> None:
+    await seed_user(repository, "admin@prebook.io", UserRole.ADMIN)
+    target = await seed_user(repository, "other@prebook.io", UserRole.ADMIN)
+    tokens = await login(auth_client, "admin@prebook.io")
+
+    response = await auth_client.post(
+        f"/api/v1/admin/admins/{target.id}/reset-password",
+        headers=auth_header(tokens),
+        json={"password": NEW_PASSWORD},
+    )
+
+    assert response.status_code == 403

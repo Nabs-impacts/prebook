@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Request, Response, status
@@ -5,6 +6,8 @@ from fastapi import APIRouter, Request, Response, status
 from app.core.deps import RequireAdminDep, VideoServiceDep
 from app.core.errors import ForbiddenError
 from app.schemas.video import ExternalVideoCreate, VideoRead, VideoUploadTicket
+
+logger = logging.getLogger("prebook.videos")
 
 admin_ebooks_router = APIRouter(prefix="/admin/ebooks")
 admin_videos_router = APIRouter(prefix="/admin/videos")
@@ -64,6 +67,10 @@ async def cloudflare_stream_webhook(
     body = await request.body()
     signature = request.headers.get("Webhook-Signature")
     if not service.verify_webhook_signature(signature, body):
+        logger.warning(
+            "video_webhook_rejected",
+            extra={"extra_fields": {"provider": "cloudflare_stream", "reason": "signature"}},
+        )
         raise ForbiddenError("Signature de webhook invalide.")
     await service.handle_webhook(body)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,25 +1,6 @@
 name: prebook
 
 services:
-  api:
-    build:
-      context: ./backend
-    env_file:
-      - .env
-    environment:
-      DATABASE_URL: postgresql+asyncpg://prebook:prebook@postgres:5432/prebook
-      REDIS_URL: redis://redis:6379/0
-    ports:
-      - "${API_PORT:-8000}:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - storage_data:/app/storage
-    restart: unless-stopped
-
   postgres:
     image: postgres:16-alpine
     environment:
@@ -49,6 +30,99 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ./Backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prebook:prebook@postgres:5432/prebook
+      REDIS_URL: redis://redis:6379/0
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ./Backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prebook:prebook@postgres:5432/prebook
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - storage_data:/app/storage
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./Backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://prebook:prebook@postgres:5432/prebook
+      REDIS_URL: redis://redis:6379/0
+    command: ["arq", "app.tasks.worker.WorkerSettings"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - storage_data:/app/storage
+    restart: unless-stopped
+
+  frontend-user:
+    build:
+      context: ./Frontend/Frontend-user
+      args:
+        VITE_API_BASE_URL: "${VITE_API_BASE_URL:-}"
+    ports:
+      - "${FRONTEND_USER_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend-admin:
+    build:
+      context: ./Frontend/Frontend-admin
+      args:
+        VITE_API_BASE_URL: "${VITE_API_BASE_URL:-}"
+    ports:
+      - "${FRONTEND_ADMIN_PORT:-5174}:80"
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

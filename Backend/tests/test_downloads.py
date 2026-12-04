@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pikepdf
 import pytest
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, TooManyRequestsError
 from app.models.ebook import Ebook
 from app.models.enums import AdminAuditAction, FulfillmentStatus, OrderStatus, UserRole
 from app.models.order import Order
@@ -249,6 +249,17 @@ async def test_expired_token_is_rejected(
 
     with pytest.raises(NotFoundError):
         await download_service.request_download(token, "127.0.0.1", "pytest")
+
+
+async def test_download_requests_are_rate_limited_by_ip(
+    download_service: DownloadService,
+) -> None:
+    for _ in range(30):
+        with pytest.raises(NotFoundError):
+            await download_service.request_download("invalid-token", "203.0.113.10", "pytest")
+
+    with pytest.raises(TooManyRequestsError):
+        await download_service.request_download("invalid-token", "203.0.113.10", "pytest")
 
 
 async def test_token_at_max_downloads_is_rejected(

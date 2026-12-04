@@ -18,6 +18,8 @@ FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    WEB_CONCURRENCY=4 \
+    FORWARDED_ALLOW_IPS=* \
     PATH="/opt/venv/bin:$PATH"
 
 RUN groupadd --system --gid 1001 prebook \
@@ -36,4 +38,4 @@ USER prebook
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-4} --proxy-headers --forwarded-allow-ips=${FORWARDED_ALLOW_IPS:-*} --timeout-keep-alive 5 --limit-concurrency 1000"]

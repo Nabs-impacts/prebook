@@ -474,6 +474,8 @@ def download_service(
         token_service,
         resend_rate_limit_attempts=3,
         resend_rate_limit_window_seconds=3600,
+        download_rate_limit_attempts=30,
+        download_rate_limit_window_seconds=60,
         presigned_ttl_seconds=60,
         max_trace_bytes=20 * 1024 * 1024,
         ip_hash_salt="test-secret-key-with-at-least-32-characters",

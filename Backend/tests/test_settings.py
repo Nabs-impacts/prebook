@@ -5,7 +5,12 @@ from app.core.security import create_token_pair
 from app.models.enums import AdminAuditAction, UserRole
 from app.repositories.admin import AdminRepository
 from app.repositories.settings import SettingsRepository
-from app.schemas.health import DependencyStatus, HealthResponse, HealthStatus
+from app.schemas.health import (
+    DependencyStatus,
+    HealthResponse,
+    HealthStatus,
+    LivenessResponse,
+)
 from app.schemas.settings import (
     DEFAULT_MAINTENANCE_MESSAGE,
     SiteSettings,
@@ -21,6 +26,9 @@ PASSWORD = "Password123!"
 
 
 class HealthyService:
+    def liveness(self) -> LivenessResponse:
+        return LivenessResponse(status=HealthStatus.OK, env="test", version="0.1.0")
+
     async def check(self) -> HealthResponse:
         dependency = DependencyStatus(healthy=True, latency_ms=1.0)
         return HealthResponse(

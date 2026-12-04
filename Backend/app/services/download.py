@@ -50,6 +50,8 @@ class DownloadService:
         *,
         resend_rate_limit_attempts: int,
         resend_rate_limit_window_seconds: int,
+        download_rate_limit_attempts: int,
+        download_rate_limit_window_seconds: int,
         presigned_ttl_seconds: int,
         max_trace_bytes: int,
         ip_hash_salt: str,
@@ -62,6 +64,8 @@ class DownloadService:
         self._token_service = token_service
         self._resend_rate_limit_attempts = resend_rate_limit_attempts
         self._resend_rate_limit_window_seconds = resend_rate_limit_window_seconds
+        self._download_rate_limit_attempts = download_rate_limit_attempts
+        self._download_rate_limit_window_seconds = download_rate_limit_window_seconds
         self._presigned_ttl_seconds = presigned_ttl_seconds
         self._max_trace_bytes = max_trace_bytes
         self._ip_hash_salt = ip_hash_salt
@@ -72,6 +76,12 @@ class DownloadService:
         ip: str,
         user_agent: str | None,
     ) -> DownloadTarget:
+        attempts = await self._download_rate_limit_repository.hit_download_ip(
+            ip,
+            self._download_rate_limit_window_seconds,
+        )
+        if attempts > self._download_rate_limit_attempts:
+            raise TooManyRequestsError()
         now = datetime.now(UTC)
         consumed = await self._download_repository.consume_token(hash_token(token), now)
         if consumed is None:

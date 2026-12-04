@@ -300,6 +300,8 @@ def get_download_service(
         token_service,
         resend_rate_limit_attempts=settings.DOWNLOAD_RESEND_RATE_LIMIT_ATTEMPTS,
         resend_rate_limit_window_seconds=settings.DOWNLOAD_RESEND_RATE_LIMIT_WINDOW_SECONDS,
+        download_rate_limit_attempts=settings.DOWNLOAD_RATE_LIMIT_ATTEMPTS,
+        download_rate_limit_window_seconds=settings.DOWNLOAD_RATE_LIMIT_WINDOW_SECONDS,
         presigned_ttl_seconds=settings.PRESIGNED_URL_TTL_SECONDS,
         max_trace_bytes=settings.WATERMARK_MAX_TRACE_BYTES,
         ip_hash_salt=settings.SECRET_KEY,

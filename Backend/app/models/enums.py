@@ -41,6 +41,7 @@ class AdminAuditAction(StrEnum):
     ADMIN_CREATED = "admin_created"
     ADMIN_UPDATED = "admin_updated"
     ADMIN_DELETED = "admin_deleted"
+    ADMIN_PASSWORD_RESET = "admin_password_reset"
     SETTINGS_UPDATED = "settings_updated"
     PAYMENT_MANUAL_REVIEW = "payment_manual_review"
     ORDER_REFUNDED = "order_refunded"

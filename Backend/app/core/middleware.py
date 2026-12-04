@@ -61,7 +61,10 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         content_length = request.headers.get("content-length")
-        if content_length is not None:
+        if content_length is None:
+            if request.method in {"POST", "PUT", "PATCH"}:
+                return self._length_required(request)
+        else:
             try:
                 declared = int(content_length)
             except ValueError:
@@ -80,11 +83,21 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
                     raise _RequestBodyTooLarge
             return message
 
-        setattr(request, "_receive", limited_receive)
+        request._receive = limited_receive
         try:
             return await call_next(request)
         except _RequestBodyTooLarge:
             return self._too_large(request)
+
+    def _length_required(self, request: Request) -> JSONResponse:
+        return JSONResponse(
+            status_code=411,
+            content=error_payload(
+                "length_required",
+                "L'en-tête Content-Length est obligatoire pour cette requête.",
+                current_request_id(request),
+            ),
+        )
 
     def _too_large(self, request: Request) -> JSONResponse:
         return JSONResponse(

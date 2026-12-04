@@ -62,6 +62,9 @@ Thumbs.db
 # --- Stockage local des fichiers ---
 storage/
 
+# --- Documents de travail temporaires ---
+prompt-*.md
+
 # --- Frontend (Node / Vite / React / TypeScript) ---
 node_modules/
 .pnp

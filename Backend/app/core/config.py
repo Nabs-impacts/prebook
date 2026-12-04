@@ -52,7 +52,11 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     REDIS_URL: str
     CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["http://localhost:3000", "http://localhost:5173"]
+        default_factory=lambda: [
+            "http://localhost:3000",
+            "http://localhost:5173",
+            "http://localhost:5174",
+        ]
     )
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     DB_ECHO: bool = False
@@ -106,6 +110,8 @@ class Settings(BaseSettings):
     DOWNLOAD_MAX_DOWNLOADS: int = Field(default=5, ge=1)
     DOWNLOAD_RESEND_RATE_LIMIT_ATTEMPTS: int = Field(default=3, ge=1)
     DOWNLOAD_RESEND_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=3600, ge=1)
+    DOWNLOAD_RATE_LIMIT_ATTEMPTS: int = Field(default=30, ge=1)
+    DOWNLOAD_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
     WATERMARK_MAX_SOURCE_BYTES: int = Field(default=50 * 1024 * 1024, ge=1)
     WATERMARK_MAX_TRACE_BYTES: int = Field(default=20 * 1024 * 1024, ge=1)
     SMTP_HOST: str | None = None
@@ -184,7 +190,9 @@ class Settings(BaseSettings):
         if self.DEBUG:
             raise ValueError("DEBUG doit être désactivé en production.")
         if self._is_weak_secret(self.SECRET_KEY):
-            raise ValueError("SECRET_KEY est faible ou par défaut, refusez de démarrer en production.")
+            raise ValueError(
+                "SECRET_KEY est faible ou par défaut, refusez de démarrer en production."
+            )
         if "*" in self.CORS_ORIGINS:
             raise ValueError("CORS_ORIGINS ne peut pas contenir '*' en production.")
         if not self.CORS_ORIGINS:

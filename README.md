@@ -1,149 +1,227 @@
 # Prebook
 
-Backend d'un site e-commerce d'ebooks pour un créateur de contenu.
+Plateforme de vente d'ebooks avec livraison de PDF tatoués, API FastAPI et deux frontends React.
+
+## Architecture
+
+```text
+prebook/
+  Backend/
+    app/
+      api/v1/endpoints/
+      core/
+      db/
+      models/
+      repositories/
+      schemas/
+      services/
+      tasks/
+    alembic/
+    tests/
+  Frontend/
+    Frontend-user/
+    Frontend-admin/
+  docs/
+  docker-compose.yml
+```
+
+- `Backend/` : API FastAPI, worker ARQ, migrations Alembic, tests.
+- `Frontend/Frontend-user/` : site public React/Vite, port `5173`.
+- `Frontend/Frontend-admin/` : back-office React/Vite, port `5174`.
+- `docs/` : documentation iPay, décisions techniques, audit et smoke test.
+
+Le flux applicatif est router vers service vers repository. Les routers valident et sérialisent, les services portent la logique métier, les repositories accèdent à la base.
 
 ## Stack
 
-- Python 3.12
-- FastAPI et Pydantic v2
-- SQLAlchemy 2.0 async et Alembic
-- PostgreSQL et Redis
-- ARQ
-- Docker, uv, ruff, pytest, pre-commit
+- Python 3.12, FastAPI, Pydantic v2 et pydantic-settings
+- SQLAlchemy 2.0 async, Alembic, PostgreSQL 16
+- Redis, ARQ
+- ReportLab, pypdf, pikepdf pour le tatouage et le chiffrement des PDF
+- iPay Money pour les liens de paiement hébergés
+- Cloudflare R2 / Stream pour le stockage et la vidéo
+- React 19, TypeScript, Vite 6, React Router 7
+- Docker Compose, uv, ruff, mypy, pytest, pre-commit
 
 ## Prérequis
 
-- Python 3.12
-- uv
+- Python 3.12 et uv
+- Node.js 20 et npm
 - Docker et Docker Compose
 
 ## Installation
 
 ```bash
 cp .env.example .env
-cd backend
+cd Backend
 uv sync --python 3.12
 ```
 
-## Lancement avec Docker
+Renseigner au minimum `SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `IPAY_SECRET_KEY` et `IPAY_WEBHOOK_SECRET` dans `.env`. Les identifiants iPay réels ne doivent jamais être commités.
+
+## Lancement complet avec Docker
 
 ```bash
 docker compose up --build -d
 ```
 
-L'API est disponible sur `http://localhost:8000` et la documentation sur `http://localhost:8000/docs`.
+Services démarrés :
+
+- `postgres` et `redis`
+- `migrate` : applique les migrations puis s'arrête
+- `api` : `http://localhost:8000`
+- `worker` : tâches ARQ
+- `frontend-user` : `http://localhost:5173`
+- `frontend-admin` : `http://localhost:5174`
+
+Documentation OpenAPI : `http://localhost:8000/docs`.
 
 ## Lancement en local
 
-Démarrer PostgreSQL et Redis :
+Démarrer les dépendances :
 
 ```bash
 docker compose up -d postgres redis
 ```
 
-Lancer l'API depuis `backend/` :
+Appliquer les migrations :
 
 ```bash
-uv run uvicorn app.main:app --reload --port 8010
-```
-
-## Migrations
-
-```bash
-cd backend
-uv run alembic revision --autogenerate -m "description"
+cd Backend
 uv run alembic upgrade head
 ```
+
+Lancer l'API :
+
+```bash
+cd Backend
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+Lancer le worker :
+
+```bash
+cd Backend
+uv run arq app.tasks.worker.WorkerSettings
+```
+
+Lancer les frontends :
+
+```bash
+cd Frontend/Frontend-user
+npm ci
+npm run dev
+```
+
+```bash
+cd Frontend/Frontend-admin
+npm ci
+npm run dev
+```
+
+Vite proxifie `/api` et `/media` vers `http://localhost:8000`. `VITE_API_BASE_URL` permet de cibler une autre API.
 
 ## Premier super administrateur
 
 ```bash
-cd backend
+cd Backend
 SUPER_ADMIN_EMAIL=admin@example.com SUPER_ADMIN_PASSWORD='MotDePasseSolide123!' \
   uv run python -m app.cli create-super-admin
 ```
 
 Les options `--email` et `--password` sont aussi acceptées. Aucun identifiant n'est stocké dans le code.
 
-## Worker ARQ
+## Migrations
 
 ```bash
-cd backend
-uv run arq app.tasks.worker.WorkerSettings
+cd Backend
+uv run alembic revision --autogenerate -m "description"
+uv run alembic upgrade head
+uv run alembic downgrade -1
 ```
 
 ## Tests et qualité
 
+Backend :
+
 ```bash
-cd backend
+cd Backend
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
-uv run mypy app
+uv run mypy app tests
+```
+
+Frontends :
+
+```bash
+cd Frontend/Frontend-user
+npm run typecheck
+npm run build
+```
+
+```bash
+cd Frontend/Frontend-admin
+npm run typecheck
+npm run build
+```
+
+Pre-commit :
+
+```bash
 pre-commit install
 pre-commit run --all-files
 ```
 
-## Health check
+## Production
+
+Le déploiement VPS est documenté dans `docs/DEPLOY.md` :
 
 ```bash
-curl http://localhost:8000/api/v1/health
+cp .env.example .env.prod
+docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-La réponse contient le statut de PostgreSQL et de Redis. Le service renvoie `503` si une dépendance est indisponible.
+Caddy termine TLS, PostgreSQL et Redis ne publient aucun port hôte, et les migrations sont
+exécutées via le service API. Les sauvegardes chiffrées utilisent `scripts/backup_postgres.sh`.
+La CI GitHub Actions exécute lint, types, tests, audit de dépendances, migrations et build Docker.
+
+## Santé et observabilité
+
+- `GET /api/v1/health` : liveness.
+- `GET /api/v1/ready` : readiness avec vérification de PostgreSQL et Redis, `503` si une dépendance est indisponible.
+- Logs JSON avec request-id.
+- Sentry activable par configuration.
+
+## Paiements et livraison
+
+- Les commandes sont créées sans compte via `POST /api/v1/orders` avec `Idempotency-Key`.
+- Le lien de paiement hébergé iPay est renvoyé dans `payment_url`.
+- Le webhook `POST /api/v1/webhooks/payments/{provider}` vérifie `Secret-Hash`, répond `204` puis traite la notification en tâche de fond.
+- Une commande payée déclenche le tatouage du PDF par acheteur, puis l'envoi d'un lien de téléchargement signé.
+- Le fournisseur `fake` sert au développement et aux tests ; il est interdit en production.
+- Les remboursements révoquent les jetons de téléchargement.
 
 ## Configuration
 
-Les variables d'environnement sont définies dans `.env` :
+Toutes les variables sont documentées dans `.env.example`. Les principales familles :
 
-- `APP_NAME`
-- `ENV`
-- `SECRET_KEY`
-- `DATABASE_URL`
-- `REDIS_URL`
-- `CORS_ORIGINS`
-- `LOG_LEVEL`
-- `ACCESS_TOKEN_TTL_MINUTES`
-- `REFRESH_TOKEN_TTL_DAYS`
-- `LOGIN_RATE_LIMIT_ATTEMPTS`
-- `LOGIN_RATE_LIMIT_WINDOW_SECONDS`
-- `PASSWORD_MIN_LENGTH`
-- `SUPER_ADMIN_EMAIL`
-- `SUPER_ADMIN_PASSWORD`
+- application, secrets, CORS et logs ;
+- PostgreSQL, Redis et limites de taux ;
+- authentification et super administrateur ;
+- stockage local, R2 et Cloudflare Stream ;
+- commandes, paiements iPay et réconciliation ;
+- téléchargements, tatouage et email SMTP ;
+- statistiques et rétention ;
+- frontends (`VITE_API_BASE_URL`).
 
-## Authentification
+## Documentation
 
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/refresh`
-- `POST /api/v1/auth/logout`
-- `GET /api/v1/auth/me`
-
-Les jetons d'accès durent 15 minutes et les jetons de rafraîchissement 7 jours, avec rotation et révocation stockée dans Redis. Le login est limité à 5 tentatives par minute et par couple IP/email.
-
-## Administration
-
-Les routes `/api/v1/admin/admins` sont réservées au rôle `super_admin` :
-
-- `GET` : liste paginée
-- `POST` : création d'un administrateur
-- `PATCH /{id}` : activation, désactivation ou changement de mot de passe
-- `DELETE /{id}` : suppression
-
-Chaque opération et chaque login administrateur alimente la table `admin_audit_logs`.
-
-## Structure
-
-```text
-backend/
-  app/
-    api/v1/
-    core/
-    db/
-    models/
-    repositories/
-    schemas/
-    services/
-    tasks/
-  alembic/
-  tests/
-```
+- `CONTEXT.md` : contexte produit et règles.
+- `PROGRESS.md` : état d'avancement.
+- `docs/DECISIONS.md` : décisions techniques détaillées.
+- `docs/DEPLOY.md` : déploiement, sauvegarde et restauration en production.
+- `docs/LOAD-TEST.md` : scénarios et résultats des tests de charge.
+- `docs/CHANGES-AGY.md` : audit des changements de l'agent.
+- `docs/SMOKE-TEST.md` : smoke test complet.
+- `docs/ipay-money-api.md` : référence iPay Money.

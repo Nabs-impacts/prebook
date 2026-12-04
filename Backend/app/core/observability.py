@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 import sentry_sdk
+from sentry_sdk.types import Event, Hint
 
 from app.core.config import Settings
 from app.core.text import mask_email
@@ -56,7 +57,7 @@ def _scrub_value(value: Any) -> Any:
     return value
 
 
-def scrub_event(event: dict[str, Any], hint: dict[str, Any]) -> dict[str, Any]:
+def scrub_event(event: Event, hint: Hint) -> Event | None:
     request = event.get("request")
     if isinstance(request, dict):
         event["request"] = _scrub_mapping(request)
