@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { subscribeMaintenance } from "../api/client";
 import { fetchPublicSettings, trackPageView } from "../api/endpoints";
 import { DEFAULT_SETTINGS, SettingsContext } from "../context/SettingsContext";
 import type { SiteSettings } from "../types/api";
+import { SimpleHeader } from "./SimpleHeader";
 
 interface LayoutProps {
   children: ReactNode;
@@ -46,31 +47,33 @@ export function Layout({ children }: LayoutProps) {
     settings.maintenance_mode || maintenanceOverride !== null;
   const maintenanceMessage =
     maintenanceOverride ?? settings.maintenance_message;
+  const isSalesRoute =
+    location.pathname === "/" || location.pathname.startsWith("/ebooks/");
 
   return (
     <SettingsContext.Provider value={settings}>
-      <header className="site-header">
-        <div className="container site-header-inner">
-          <Link to="/" className="brand">
-            Prebook
-          </Link>
-          <Link to="/downloads/resend" className="nav-link">
-            Retrouver mon achat
-          </Link>
-        </div>
-      </header>
-      <main className="main-content">
-        <div className="container">
-          {inMaintenance ? (
-            <section className="card">
-              <h1 className="title-xl">Maintenance en cours</h1>
-              <p className="muted">{maintenanceMessage}</p>
-            </section>
-          ) : (
-            children
-          )}
-        </div>
-      </main>
+      {inMaintenance ? (
+        <>
+          <SimpleHeader />
+          <main className="main-content">
+            <div className="container">
+              <section className="card">
+                <h1 className="title-xl">Maintenance en cours</h1>
+                <p className="muted">{maintenanceMessage}</p>
+              </section>
+            </div>
+          </main>
+        </>
+      ) : isSalesRoute ? (
+        children
+      ) : (
+        <>
+          <SimpleHeader />
+          <main className="main-content">
+            <div className="container">{children}</div>
+          </main>
+        </>
+      )}
     </SettingsContext.Provider>
   );
 }

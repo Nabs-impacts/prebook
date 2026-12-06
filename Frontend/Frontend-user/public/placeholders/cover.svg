@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Couverture provisoire">
+  <defs>
+    <linearGradient id="coverBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0A0A"/>
+      <stop offset="0.55" stop-color="#0F2C5C"/>
+      <stop offset="1" stop-color="#0057D9"/>
+    </linearGradient>
+    <radialGradient id="coverGlow" cx="0.8" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#coverBg)"/>
+  <rect width="900" height="1200" fill="url(#coverGlow)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2">
+    <circle cx="700" cy="300" r="180"/>
+    <circle cx="700" cy="300" r="260"/>
+    <circle cx="700" cy="300" r="340"/>
+  </g>
+  <rect x="80" y="132" width="150" height="46" rx="23" fill="#FFFFFF"/>
+  <text x="155" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#0A0A0A">EBOOK</text>
+  <text x="80" y="520" font-family="Arial, sans-serif" font-size="96" font-weight="800" fill="#FFFFFF">LE GUIDE</text>
+  <text x="80" y="626" font-family="Arial, sans-serif" font-size="96" font-weight="800" fill="#FFFFFF">DES</text>
+  <text x="80" y="732" font-family="Arial, sans-serif" font-size="96" font-weight="800" fill="#8AB4FF">POSSIBLES</text>
+  <rect x="80" y="830" width="360" height="8" rx="4" fill="#F5A623"/>
+  <text x="80" y="900" font-family="Arial, sans-serif" font-size="30" fill="#C7D2FE">Méthode et plan d'action</text>
+  <text x="80" y="1110" font-family="Arial, sans-serif" font-size="24" fill="#93A4C4">Couverture provisoire</text>
+</svg>

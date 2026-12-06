@@ -139,6 +139,20 @@ Ce document archive les décisions détaillées du projet. L'état d'avancement 
 - Pages de renvoi et de téléchargement.
 - Proxy Vite `/api` et `/media` vers `http://localhost:8000`, avec `VITE_API_BASE_URL` optionnel.
 
+## Page de vente du frontend utilisateur
+
+- Contenu marketing centralisé et typé dans `src/content/landing.ts`, marqué provisoire ; aucun texte de vente n'est dispersé dans les composants.
+- Données marchandes lues depuis l'API : titre, prix, vidéo, couverture, notes et `purchases_count`.
+- Un composant par section : header, hero, parcours, bonus, prix, preuve sociale, message fort, FAQ, footer et dialogue de commande.
+- Illustrations SVG/CSS locales : courbe de progression dessinée au défilement via `requestAnimationFrame`, étoile à dégradés, grille légère.
+- Respect de `prefers-reduced-motion` : courbe affichée entièrement, transitions neutralisées.
+- Police Inter auto-hébergée en WOFF2 ; vidéo chargée au clic ; images sous la ligne de flottaison en `loading="lazy"` avec dimensions fixes.
+- Boutons d'achat branchés sur le flux existant : formulaire nom/email, `POST /orders` avec `Idempotency-Key`, redirection vers `payment_url`.
+- Barre d'achat collante mobile affichée après le hero via `IntersectionObserver`.
+- Carrousel de témoignages en scroll-snap CSS, navigation clavier, flèches et pagination, sans bibliothèque externe.
+- SEO : métadonnées dynamiques, Open Graph, JSON-LD `Product`, `sitemap.xml`, `robots.txt`, un seul `h1`.
+- Tests Vitest sur le compteur conditionnel, le bouton d'achat, la FAQ et le carrousel.
+
 ## Frontend admin
 
 - `Frontend/Frontend-admin` : React 19, TypeScript, Vite, port `5174`.

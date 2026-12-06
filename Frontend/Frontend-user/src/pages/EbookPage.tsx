@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { fetchEbookDetail } from "../api/endpoints";
 import { EbookSalesView } from "../components/EbookSalesView";
+import { StandardPage } from "../components/StandardPage";
 import type { EbookDetail } from "../types/api";
 
 export function EbookPage() {
@@ -45,22 +46,26 @@ export function EbookPage() {
 
   if (loading) {
     return (
-      <section className="card">
-        <p className="muted" style={{ margin: 0 }}>
-          Chargement...
-        </p>
-      </section>
+      <StandardPage>
+        <section className="card">
+          <p className="muted" style={{ margin: 0 }}>
+            Chargement...
+          </p>
+        </section>
+      </StandardPage>
     );
   }
 
   if (error || !ebook) {
     return (
-      <section className="card">
-        <div className="alert alert-error">{error ?? "Ebook introuvable."}</div>
-        <Link to="/" className="btn btn-secondary">
-          Retour à l'accueil
-        </Link>
-      </section>
+      <StandardPage>
+        <section className="card">
+          <div className="alert alert-error">{error ?? "Ebook introuvable."}</div>
+          <Link to="/" className="btn btn-secondary">
+            Retour à l'accueil
+          </Link>
+        </section>
+      </StandardPage>
     );
   }
 

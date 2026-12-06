@@ -25,6 +25,7 @@
 - Une passe de réorganisation est en cours : audit, hygiène Git, documentation, smoke test et contrôles finaux.
 - Durcissement production appliqué : configuration validée au démarrage, en-têtes de sécurité, limitation de taille, Sentry avec scrubbing, journaux JSON masqués, sondes liveness/readiness séparées, timeouts base/Redis, durcissement des URLs vidéo externes, rate limiting des téléchargements et réinitialisation de mot de passe admin auditée.
 - Déploiement production documenté : `docker-compose.prod.yml`, Caddy HTTPS, PostgreSQL/Redis non exposés, sauvegardes chiffrées et pipeline CI.
+- Page de vente du Frontend utilisateur refondue : en-tête créateur collant, hero vidéo, parcours illustré, bonus, bloc prix, preuve sociale, message fort, FAQ et pages légales.
 
 ## Décisions récentes
 
@@ -34,6 +35,10 @@
 - Cache Redis versionné pour le catalogue et les réglages, sans N+1.
 - Frontends séparés : public sur `5173`, admin sur `5174`.
 - Le provider `fake` est réservé au développement et aux tests.
+- Page de vente : tout le contenu marketing provisoire est centralisé dans `Frontend/Frontend-user/src/content/landing.ts` ; seuls le titre, le prix, la vidéo, la couverture et le compteur d'achats viennent de l'API.
+- La racine `/` affiche directement la page de vente lorsqu'un seul ebook est publié, sinon le catalogue existant reste affiché.
+- Le bouton d'achat ouvre un formulaire nom/email puis redirige vers `payment_url` ; sans lien, retour au suivi de commande existant.
+- Illustrations de la page de vente dessinées en SVG/CSS : étoile dorée, courbe de progression animée au défilement et badge de vérification.
 
 ## Validation
 
@@ -41,7 +46,20 @@
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
+- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 1 avertissement préexistant sur les dépendances d'effet de `OrderStatusPage`), `npm run test` (9 tests) et `npm run build` validés.
+- Captures desktop et mobile de la page de vente générées dans `docs/screenshots/`.
 - Smoke test de bout en bout à exécuter avant la clôture de l'étape 10.
+
+## Page de vente : écarts restants
+
+- Les captures de référence n'étaient pas présentes dans le dépôt ni dans la conversation : la comparaison pixel à pixel n'a pas pu être faite. Le rendu a été construit à partir de la spécification écrite et contrôlé avec les captures locales desktop/mobile.
+- Tout le contenu marketing reste provisoire dans `src/content/landing.ts` : nom et avatar du créateur, nombre d'abonnés, valeurs, bonus, FAQ, textes, garantie et chemins des témoignages.
+- Les visuels de témoignages sont des SVG neutres marqués « Aperçu provisoire » ; ils doivent être remplacés par les captures fournies par l'admin.
+- Le logo du bloc prix est un monogramme provisoire (`product.brandMark`), à remplacer par le logo final.
+- `public/sitemap.xml` et `public/robots.txt` utilisent le domaine provisoire `https://example.com` à remplacer par le domaine de production.
+- Les valeurs du parcours et des bonus sont libellées en euros provisoires alors que le prix affiché vient de l'API en XOF.
+- La vidéo HLS conserve la lecture native existante, sans ajout de hls.js ; les vidéos externes sont chargées au clic.
+- Les cartes du parcours sont décalées horizontalement et verticalement de façon approximative par rapport à la référence visuelle.
 
 ## Prochaine étape
 

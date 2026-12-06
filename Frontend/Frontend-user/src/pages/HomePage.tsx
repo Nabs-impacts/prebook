@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiError, resolveAssetUrl } from "../api/client";
 import { fetchEbookDetail, fetchEbooks } from "../api/endpoints";
 import { EbookSalesView } from "../components/EbookSalesView";
+import { StandardPage } from "../components/StandardPage";
 import { useSiteSettings } from "../context/SettingsContext";
 import { formatPrice } from "../lib/format";
 import type { EbookDetail, EbookListItem } from "../types/api";
@@ -51,16 +52,22 @@ export function HomePage() {
 
   if (loading) {
     return (
-      <section className="card">
-        <p className="muted" style={{ margin: 0 }}>
-          Chargement...
-        </p>
-      </section>
+      <StandardPage>
+        <section className="card">
+          <p className="muted" style={{ margin: 0 }}>
+            Chargement...
+          </p>
+        </section>
+      </StandardPage>
     );
   }
 
   if (error) {
-    return <div className="alert alert-error">{error}</div>;
+    return (
+      <StandardPage>
+        <div className="alert alert-error">{error}</div>
+      </StandardPage>
+    );
   }
 
   if (singleEbook) {
@@ -69,39 +76,43 @@ export function HomePage() {
 
   if (!items || items.length === 0) {
     return (
-      <section className="card">
-        <h1 className="title-xl">Catalogue</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          Aucun ebook disponible pour le moment.
-        </p>
-      </section>
+      <StandardPage>
+        <section className="card">
+          <h1 className="title-xl">Catalogue</h1>
+          <p className="muted" style={{ margin: 0 }}>
+            Aucun ebook disponible pour le moment.
+          </p>
+        </section>
+      </StandardPage>
     );
   }
 
   return (
-    <div className="section-stack">
-      <h1 className="title-xl" style={{ marginBottom: 0 }}>
-        Ebooks disponibles
-      </h1>
-      <div className="catalog-grid">
-        {items.map((item) => (
-          <Link
-            key={item.id}
-            to={`/ebooks/${item.slug}`}
-            className="card catalog-card"
-          >
-            <img src={resolveAssetUrl(item.cover_url)} alt={item.title} />
-            <strong>{item.title}</strong>
-            <span className="muted">{item.summary}</span>
-            <div className="actions-row" style={{ justifyContent: "space-between" }}>
-              <strong>{formatPrice(item.price)}</strong>
-              {item.purchases_count !== null && settings.show_purchases_count && (
-                <span className="muted">{item.purchases_count} achats</span>
-              )}
-            </div>
-          </Link>
-        ))}
+    <StandardPage>
+      <div className="section-stack">
+        <h1 className="title-xl" style={{ marginBottom: 0 }}>
+          Ebooks disponibles
+        </h1>
+        <div className="catalog-grid">
+          {items.map((item) => (
+            <Link
+              key={item.id}
+              to={`/ebooks/${item.slug}`}
+              className="card catalog-card"
+            >
+              <img src={resolveAssetUrl(item.cover_url)} alt={item.title} />
+              <strong>{item.title}</strong>
+              <span className="muted">{item.summary}</span>
+              <div className="actions-row" style={{ justifyContent: "space-between" }}>
+                <strong>{formatPrice(item.price)}</strong>
+                {item.purchases_count !== null && settings.show_purchases_count && (
+                  <span className="muted">{item.purchases_count} achats</span>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
-    </div>
+    </StandardPage>
   );
 }
