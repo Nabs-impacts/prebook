@@ -10,6 +10,7 @@ import { HeroSection } from "./landing/HeroSection";
 import { LandingFooter } from "./landing/LandingFooter";
 import { PathSection } from "./landing/PathSection";
 import { PricingSection } from "./landing/PricingSection";
+import { RevealBlock } from "./landing/RevealBlock";
 import { SalesHeader } from "./landing/SalesHeader";
 import { SocialProofSection } from "./landing/SocialProofSection";
 import { StickyBuyBar } from "./landing/StickyBuyBar";
@@ -40,36 +41,42 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
       <SalesHeader
         creator={content.creator}
         ctaLabel={content.hero.headerCtaLabel}
-        onBuy={openCheckout}
       />
 
       <main className="landing-main">
         <div className="landing-column">
-          <HeroSection hero={content.hero} ebook={ebook} onBuy={openCheckout} />
-          <PathSection
-            path={content.path}
-            productName={productName}
-            highlightWords={content.product.highlightWords}
-          />
-          <BonusSection bonuses={content.bonuses} />
-          <PricingSection
-            pricing={content.pricing}
-            price={ebook.price}
-            brandMark={content.product.brandMark}
-            productName={productName}
-            paymentsEnabled={settings.payments_enabled}
-            onBuy={openCheckout}
-          />
-          <SocialProofSection
-            socialProof={content.socialProof}
-            purchasesCount={ebook.purchases_count}
-            showPurchasesCount={settings.show_purchases_count}
-          />
-          <StrongMessageSection
-            message={content.strongMessage}
-            onBuy={openCheckout}
-          />
-          <FaqSection faq={content.faq} />
+          <HeroSection hero={content.hero} ebook={ebook} />
+          <div className="gridsec">
+            <PathSection path={content.path} productName={productName} />
+            <RevealBlock>
+              <BonusSection bonuses={content.bonuses} />
+            </RevealBlock>
+          </div>
+          <RevealBlock>
+            <PricingSection
+              pricing={content.pricing}
+              price={ebook.price}
+              brandMark={content.product.brandMark}
+              productName={productName}
+              paymentsEnabled={settings.payments_enabled}
+              onBuy={openCheckout}
+            />
+          </RevealBlock>
+          <RevealBlock>
+            <SocialProofSection
+              socialProof={content.socialProof}
+              purchasesCount={ebook.purchases_count}
+              showPurchasesCount={settings.show_purchases_count}
+              ebookSlug={ebook.slug}
+              showReviewsCount={settings.show_reviews_count}
+            />
+          </RevealBlock>
+          <RevealBlock>
+            <StrongMessageSection message={content.strongMessage} />
+          </RevealBlock>
+          <RevealBlock>
+            <FaqSection faq={content.faq} />
+          </RevealBlock>
           <LandingFooter
             footer={content.footer}
             creatorName={content.creator.name}
@@ -77,11 +84,7 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
         </div>
       </main>
 
-      <StickyBuyBar
-        label={content.hero.ctaLabel}
-        onBuy={openCheckout}
-        hidden={checkoutOpen}
-      />
+      <StickyBuyBar label={content.hero.ctaLabel} hidden={checkoutOpen} />
 
       <CheckoutDialog
         open={checkoutOpen}

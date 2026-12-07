@@ -25,7 +25,7 @@
 - Une passe de réorganisation est en cours : audit, hygiène Git, documentation, smoke test et contrôles finaux.
 - Durcissement production appliqué : configuration validée au démarrage, en-têtes de sécurité, limitation de taille, Sentry avec scrubbing, journaux JSON masqués, sondes liveness/readiness séparées, timeouts base/Redis, durcissement des URLs vidéo externes, rate limiting des téléchargements et réinitialisation de mot de passe admin auditée.
 - Déploiement production documenté : `docker-compose.prod.yml`, Caddy HTTPS, PostgreSQL/Redis non exposés, sauvegardes chiffrées et pipeline CI.
-- Page de vente du Frontend utilisateur refondue : en-tête créateur collant, hero vidéo, parcours illustré, bonus, bloc prix, preuve sociale, message fort, FAQ et pages légales.
+- Page de vente du Frontend utilisateur et pages secondaires (catalogue multi-ebooks, suivi de commande, renvoi, téléchargement, mentions légales, CGV, maintenance) refondues sur le design `plusjamaisperdu.fr` et la maquette `docs/reference/landing-reference.html`.
 
 ## Décisions récentes
 
@@ -35,10 +35,11 @@
 - Cache Redis versionné pour le catalogue et les réglages, sans N+1.
 - Frontends séparés : public sur `5173`, admin sur `5174`.
 - Le provider `fake` est réservé au développement et aux tests.
-- Page de vente : tout le contenu marketing provisoire est centralisé dans `Frontend/Frontend-user/src/content/landing.ts` ; seuls le titre, le prix, la vidéo, la couverture et le compteur d'achats viennent de l'API.
+- Page de vente : tout le contenu marketing provisoire est centralisé dans `Frontend/Frontend-user/src/content/landing.ts` ; seuls le titre, le prix, la vidéo, la couverture, le compteur d'achats et les avis modérés viennent de l'API.
 - La racine `/` affiche directement la page de vente lorsqu'un seul ebook est publié, sinon le catalogue existant reste affiché.
-- Le bouton d'achat ouvre un formulaire nom/email puis redirige vers `payment_url` ; sans lien, retour au suivi de commande existant.
-- Illustrations de la page de vente dessinées en SVG/CSS : étoile dorée, courbe de progression animée au défilement et badge de vérification.
+- Les CTA d'en-tête, de hero, de message fort et la barre collante mobile défilent vers `#prix` ; le bouton de la carte prix ouvre le formulaire nom/email puis redirige vers `payment_url` (ou vers le suivi de commande sans lien).
+- Animations alignées sur `plusjamaisperdu.fr` : révélation progressive des sections, tracé animé de la courbe SVG au défilement, apparition séquentielle des 5 cartes, étoile finale et hauteur dynamique du carrousel (avec support vidéo/image).
+- Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001 et le frontend utilisateur 5173 pointé sur 8001.
 
 ## Validation
 
@@ -46,20 +47,18 @@
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
-- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 1 avertissement préexistant sur les dépendances d'effet de `OrderStatusPage`), `npm run test` (9 tests) et `npm run build` validés.
-- Captures desktop et mobile de la page de vente générées dans `docs/screenshots/`.
-- Smoke test de bout en bout à exécuter avant la clôture de l'étape 10.
+- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 9 tests réussis) et `npm run build` validés après la refonte complète.
+- Captures desktop (1280 px) et mobile (390 px) vérifiées avec Playwright et rangées dans `docs/screenshots/`.
 
 ## Page de vente : écarts restants
 
-- Les captures de référence n'étaient pas présentes dans le dépôt ni dans la conversation : la comparaison pixel à pixel n'a pas pu être faite. Le rendu a été construit à partir de la spécification écrite et contrôlé avec les captures locales desktop/mobile.
-- Tout le contenu marketing reste provisoire dans `src/content/landing.ts` : nom et avatar du créateur, nombre d'abonnés, valeurs, bonus, FAQ, textes, garantie et chemins des témoignages.
-- Les visuels de témoignages sont des SVG neutres marqués « Aperçu provisoire » ; ils doivent être remplacés par les captures fournies par l'admin.
-- Le logo du bloc prix est un monogramme provisoire (`product.brandMark`), à remplacer par le logo final.
+- La page est alignée sur `plusjamaisperdu.fr` (colonne 500 px sur desktop, titre 34 px, surlignages bleus `#0050c8`, parcours animé sur grille 30 px, cartes à ombre douce et étiquettes inclinées, carte prix sombre, compteur conditionnel, carrousel adaptatif, bloc message fort, FAQ et pied de page) et intègre la barre collante mobile de `docs/reference/landing-reference.html` entre le hero et `#prix`.
+- Le contenu marketing reste provisoire dans `src/content/landing.ts` : nom et avatar du créateur, nombre d'abonnés, valeurs FCFA, bonus, FAQ, textes, garantie et chemins des témoignages.
+- Les visuels de témoignages sont des SVG neutres marqués « Aperçu provisoire » ; ils doivent être remplacés par les captures ou vidéos fournies par l'admin.
+- Le prix affiché (`15 000 FCFA`) utilise une taille dédiée `.is-long` lorsque la chaîne dépasse 6 caractères afin d'éviter le débordement horizontal visible sur la maquette statique en 390 px.
+- Un lien discret « Laisser un avis » sous le carrousel et la liste `.rv` n'apparaissent que si `show_reviews_count` ou des avis approuvés existent via l'API.
 - `public/sitemap.xml` et `public/robots.txt` utilisent le domaine provisoire `https://example.com` à remplacer par le domaine de production.
-- Les valeurs du parcours et des bonus sont libellées en euros provisoires alors que le prix affiché vient de l'API en XOF.
-- La vidéo HLS conserve la lecture native existante, sans ajout de hls.js ; les vidéos externes sont chargées au clic.
-- Les cartes du parcours sont décalées horizontalement et verticalement de façon approximative par rapport à la référence visuelle.
+- La vidéo HLS conserve la lecture native existante (sans hls.js) et les vidéos externes sont chargées via `iframe` avec `loading="lazy"`.
 
 ## Prochaine étape
 

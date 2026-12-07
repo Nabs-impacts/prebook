@@ -4,7 +4,7 @@ import { subscribeMaintenance } from "../api/client";
 import { fetchPublicSettings, trackPageView } from "../api/endpoints";
 import { DEFAULT_SETTINGS, SettingsContext } from "../context/SettingsContext";
 import type { SiteSettings } from "../types/api";
-import { SimpleHeader } from "./SimpleHeader";
+import { StandardPage } from "./StandardPage";
 
 interface LayoutProps {
   children: ReactNode;
@@ -53,26 +53,18 @@ export function Layout({ children }: LayoutProps) {
   return (
     <SettingsContext.Provider value={settings}>
       {inMaintenance ? (
-        <>
-          <SimpleHeader />
-          <main className="main-content">
-            <div className="container">
-              <section className="card">
-                <h1 className="title-xl">Maintenance en cours</h1>
-                <p className="muted">{maintenanceMessage}</p>
-              </section>
-            </div>
-          </main>
-        </>
+        <StandardPage>
+          <section className="card">
+            <h1 className="title-xl">Maintenance en cours</h1>
+            <p className="muted" style={{ margin: 0 }}>
+              {maintenanceMessage}
+            </p>
+          </section>
+        </StandardPage>
       ) : isSalesRoute ? (
         children
       ) : (
-        <>
-          <SimpleHeader />
-          <main className="main-content">
-            <div className="container">{children}</div>
-          </main>
-        </>
+        <StandardPage>{children}</StandardPage>
       )}
     </SettingsContext.Provider>
   );

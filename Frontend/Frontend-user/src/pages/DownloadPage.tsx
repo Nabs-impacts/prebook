@@ -8,30 +8,25 @@ export function DownloadPage() {
     return (
       <section className="card">
         <div className="alert alert-error">Lien de téléchargement invalide.</div>
-        <Link to="/" className="btn btn-secondary">
-          Retour à l'accueil
+        <Link to="/" className="btn btn-outline">
+          Retour à l’accueil
         </Link>
       </section>
     );
   }
 
   return (
-    <section className="card" style={{ maxWidth: 540, margin: "0 auto" }}>
-      <h1 className="title-xl">Télécharger votre ebook</h1>
-      <p className="muted">
-        Cliquez ci-dessous pour lancer le téléchargement de votre fichier PDF
-        personnalisé.
+    <section className="card">
+      <h1 className="title-xl">Ton guide est prêt</h1>
+      <p className="summary">
+        Clique ci-dessous pour télécharger ton fichier PDF personnalisé.
       </p>
-      <div className="actions-row">
-        <a
-          href={downloadEndpointUrl(token)}
-          className="btn btn-primary"
-          style={{ width: "auto" }}
-        >
-          Télécharger le PDF
+      <div className="section-stack" style={{ gap: 12 }}>
+        <a href={downloadEndpointUrl(token)} className="btn btn-primary">
+          Télécharger le PDF →
         </a>
-        <Link to="/downloads/resend" className="btn btn-secondary">
-          Lien expiré ?
+        <Link to="/downloads/resend" className="btn btn-outline">
+          Lien expiré ? Recevoir un nouveau lien
         </Link>
       </div>
     </section>

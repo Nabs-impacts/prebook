@@ -1,79 +1,49 @@
 import { useEffect, useRef } from "react";
 
-export function PathCurve() {
+interface PathCurveProps {
+  drawn: boolean;
+}
+
+export function PathCurve({ drawn }: PathCurveProps) {
   const pathRef = useRef<SVGPathElement | null>(null);
-  const svgRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
     const path = pathRef.current;
-    const svg = svgRef.current;
-    const container = svg?.parentElement;
-    if (!path || !container) {
+    if (!path || typeof path.getTotalLength !== "function") {
       return;
     }
-
     const length = path.getTotalLength();
     path.style.strokeDasharray = String(length);
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      drawn ||
+      (typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
       path.style.strokeDashoffset = "0";
-      return;
+    } else {
+      path.style.strokeDashoffset = String(length);
     }
-
-    path.style.strokeDashoffset = String(length);
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const rect = container.getBoundingClientRect();
-      const viewportHeight = window.innerHeight || 1;
-      const travel = rect.height + viewportHeight * 0.4;
-      const progress = Math.min(
-        1,
-        Math.max(0, (viewportHeight * 0.85 - rect.top) / travel),
-      );
-      path.style.strokeDashoffset = String(length * (1 - progress));
-    };
-
-    const onScroll = () => {
-      if (frame !== 0) {
-        return;
-      }
-      frame = window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      if (frame !== 0) {
-        window.cancelAnimationFrame(frame);
-      }
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+  }, [drawn]);
 
   return (
     <svg
-      ref={svgRef}
-      className="path-visual"
-      viewBox="0 0 600 1320"
-      preserveAspectRatio="none"
+      className="route"
+      viewBox="0 0 360 740"
       aria-hidden="true"
       focusable="false"
     >
       <path
         ref={pathRef}
-        className="path-line"
-        d="M 42 28 C 190 140 60 290 150 440 C 230 570 60 670 140 820 C 220 960 70 1060 150 1200 C 175 1250 170 1280 160 1302"
+        className="route-line"
+        d="M44,56 C44,112 94,112 94,168 C94,224 34,224 34,302 C34,370 94,370 94,437 C94,504 34,504 34,571 C34,616 64,627 64,672"
         fill="none"
         strokeWidth="14"
         strokeLinecap="round"
         strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
       />
+      <circle cx="44" cy="56" r="24" fill="#dbe8fb" />
+      <circle cx="44" cy="56" r="11" fill="#1f7cf6" />
     </svg>
   );
 }

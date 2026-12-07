@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { LandingFaq } from "../../content/landing";
+import { RichText } from "./RichText";
 
 interface FaqSectionProps {
   faq: LandingFaq;
@@ -46,7 +47,17 @@ export function FaqSection({ faq }: FaqSectionProps) {
                 aria-hidden={!isOpen}
               >
                 <div className="faq-panel-inner">
-                  <p>{item.answer}</p>
+                  <div className="faq-panel-body">
+                    {item.paragraphs ? (
+                      item.paragraphs.map((runs, pIndex) => (
+                        <p key={`faq-p-${pIndex}`}>
+                          <RichText runs={runs} />
+                        </p>
+                      ))
+                    ) : (
+                      <p>{item.answer}</p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

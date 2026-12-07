@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import type { LandingTestimonial } from "../../content/landing";
 
 interface TestimonialCarouselProps {
@@ -31,6 +37,31 @@ export function TestimonialCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   const trackRef = useRef<HTMLUListElement | null>(null);
   const slideRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const activeIndexRef = useRef(0);
+
+  const fitTrackHeight = useCallback((index: number) => {
+    const track = trackRef.current;
+    const slide = slideRefs.current[index];
+    if (!track || !slide) {
+      return;
+    }
+    if (slide.offsetHeight > 0) {
+      track.style.height = `${slide.offsetHeight}px`;
+    }
+  }, []);
+
+  const pauseInactiveVideos = useCallback((nextIndex: number) => {
+    if (nextIndex === activeIndexRef.current) {
+      return;
+    }
+    const track = trackRef.current;
+    if (!track) {
+      return;
+    }
+    track.querySelectorAll("video").forEach((video) => {
+      video.pause();
+    });
+  }, []);
 
   const goTo = useCallback(
     (index: number) => {
@@ -39,7 +70,10 @@ export function TestimonialCarousel({
         return;
       }
       const nextIndex = Math.min(Math.max(index, 0), total - 1);
+      pauseInactiveVideos(nextIndex);
+      activeIndexRef.current = nextIndex;
       setActiveIndex(nextIndex);
+      fitTrackHeight(nextIndex);
       const track = trackRef.current;
       const slide = slideRefs.current[nextIndex];
       if (!track || !slide) {
@@ -53,18 +87,24 @@ export function TestimonialCarousel({
         track.scrollLeft = target;
       }
     },
-    [testimonials.length],
+    [fitTrackHeight, pauseInactiveVideos, testimonials.length],
   );
+
+  useEffect(() => {
+    fitTrackHeight(activeIndexRef.current);
+    const onResize = () => fitTrackHeight(activeIndexRef.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [fitTrackHeight]);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) {
       return;
     }
-    let frame = 0;
+    let timer = 0;
 
     const update = () => {
-      frame = 0;
       const center = track.scrollLeft + track.clientWidth / 2;
       let nearest = 0;
       let bestDistance = Number.POSITIVE_INFINITY;
@@ -79,24 +119,23 @@ export function TestimonialCarousel({
           nearest = index;
         }
       });
+      pauseInactiveVideos(nearest);
+      activeIndexRef.current = nearest;
       setActiveIndex(nearest);
+      fitTrackHeight(nearest);
     };
 
     const onScroll = () => {
-      if (frame !== 0) {
-        return;
-      }
-      frame = window.requestAnimationFrame(update);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(update, 60);
     };
 
     track.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      if (frame !== 0) {
-        window.cancelAnimationFrame(frame);
-      }
+      window.clearTimeout(timer);
       track.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [fitTrackHeight, pauseInactiveVideos]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     if (event.key === "ArrowRight") {
@@ -134,7 +173,7 @@ export function TestimonialCarousel({
         {testimonials.map((testimonial, index) => (
           <li
             className="carousel-slide"
-            key={testimonial.src}
+            key={`${testimonial.src}-${index}`}
             ref={(node) => {
               slideRefs.current[index] = node;
             }}
@@ -142,14 +181,36 @@ export function TestimonialCarousel({
             aria-roledescription="diapositive"
             aria-label={formatTemplate(slideLabelTemplate, index + 1, total)}
           >
-            <img
-              src={testimonial.src}
-              alt={testimonial.alt}
-              width={testimonial.width}
-              height={testimonial.height}
-              loading="lazy"
-              decoding="async"
-            />
+            {testimonial.videoUrl ? (
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                width={testimonial.width}
+                height={testimonial.height}
+                poster={testimonial.src}
+                src={testimonial.videoUrl}
+                onLoadedMetadata={() => {
+                  if (index === activeIndexRef.current) {
+                    fitTrackHeight(index);
+                  }
+                }}
+              />
+            ) : (
+              <img
+                src={testimonial.src}
+                alt={testimonial.alt}
+                width={testimonial.width}
+                height={testimonial.height}
+                loading="lazy"
+                decoding="async"
+                onLoad={() => {
+                  if (index === activeIndexRef.current) {
+                    fitTrackHeight(index);
+                  }
+                }}
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -178,7 +239,7 @@ export function TestimonialCarousel({
           {testimonials.map((testimonial, index) => (
             <button
               type="button"
-              key={testimonial.src}
+              key={`${testimonial.src}-dot-${index}`}
               className={
                 index === activeIndex
                   ? "carousel-dot is-active"

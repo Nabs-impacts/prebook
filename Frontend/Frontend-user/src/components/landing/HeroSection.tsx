@@ -1,38 +1,41 @@
+import { Fragment } from "react";
 import type { LandingHero } from "../../content/landing";
 import type { EbookDetail } from "../../types/api";
-import { BuyButton } from "./BuyButton";
 import { Highlight } from "./Highlight";
 import { VideoPreview } from "./VideoPreview";
 
 interface HeroSectionProps {
   hero: LandingHero;
   ebook: EbookDetail;
-  onBuy: () => void;
 }
 
-export function HeroSection({ hero, ebook, onBuy }: HeroSectionProps) {
+export function HeroSection({ hero, ebook }: HeroSectionProps) {
   return (
-    <section className="hero" aria-labelledby="landing-title">
+    <section className="hero" id="top" aria-labelledby="landing-title">
       <h1 className="hero-title" id="landing-title">
         {hero.titleLines.map((line, lineIndex) => (
-          <span className="hero-line" key={`line-${lineIndex}`}>
+          <Fragment key={`line-${lineIndex}`}>
+            {lineIndex > 0 ? <br /> : null}
             {line.map((run, runIndex) =>
               run.highlight ? (
                 <Highlight key={`run-${runIndex}`}>{run.text}</Highlight>
               ) : (
-                <span key={`run-${runIndex}`}>{run.text}</span>
+                <Fragment key={`run-${runIndex}`}>{run.text}</Fragment>
               ),
             )}
-          </span>
+          </Fragment>
         ))}
       </h1>
-      <p className="hero-subtitle">{hero.subtitle}</p>
+      <p className="hero-subtitle">
+        {hero.subtitleLines.map((line, index) => (
+          <Fragment key={`sub-${index}`}>
+            {index > 0 ? <br /> : null}
+            {line}
+          </Fragment>
+        ))}
+      </p>
 
-      <VideoPreview
-        ebook={ebook}
-        hint={hero.videoHint}
-        playLabel={hero.videoPlayLabel}
-      />
+      <VideoPreview ebook={ebook} />
 
       <div className="hero-bullets">
         {hero.bullets.map((bullet, index) => (
@@ -42,8 +45,12 @@ export function HeroSection({ hero, ebook, onBuy }: HeroSectionProps) {
         ))}
       </div>
 
-      <BuyButton label={hero.ctaLabel} onClick={onBuy} className="hero-cta" />
-      <div id="hero-sentinel" aria-hidden="true" />
+      <a href="#prix" id="hero-cta" className="buy-button hero-cta">
+        <span>{hero.ctaLabel}</span>
+        <span aria-hidden="true" className="buy-button-arrow">
+          →
+        </span>
+      </a>
     </section>
   );
 }

@@ -25,12 +25,10 @@ export interface LandingProduct {
 
 export interface LandingHero {
   titleLines: TitleLine[];
-  subtitle: string;
+  subtitleLines: string[];
   bullets: string[];
   ctaLabel: string;
   headerCtaLabel: string;
-  videoHint: string;
-  videoPlayLabel: string;
 }
 
 export interface LandingPathStep {
@@ -88,10 +86,12 @@ export interface LandingTestimonial {
   alt: string;
   width: number;
   height: number;
+  videoUrl?: string;
 }
 
 export interface LandingSocialProof {
   title: string;
+  countCaptionLines: string[];
   countCaption: string;
   testimonials: LandingTestimonial[];
   previousLabel: string;
@@ -109,6 +109,7 @@ export interface LandingStrongMessage {
 export interface LandingFaqItem {
   question: string;
   answer: string;
+  paragraphs?: TextRun[][];
 }
 
 export interface LandingFaq {
@@ -160,48 +161,52 @@ export const provisionalLandingContent: LandingContent = {
     followersLabel: "100K followers",
   },
   product: {
-    name: "LE GUIDE PROVISOIRE",
-    highlightWords: ["GUIDE"],
-    brandMark: "PB",
+    name: "PLUS JAMAIS PERDU",
+    highlightWords: ["PLUS JAMAIS PERDU"],
+    brandMark: "PJ",
   },
   hero: {
     titleLines: [
-      [{ text: "LE GUIDE QUI" }],
-      [{ text: "TE " }, { text: "REMET", highlight: true }],
-      [{ text: "SUR TA" }],
-      [{ text: "ROUTE", highlight: true }],
+      [{ text: "T’EN AS MARRE" }],
+      [{ text: "DE " }, { text: "DOUTER", highlight: true }, { text: "," }],
+      [{ text: "DE NE PAS SAVOIR" }],
+      [{ text: "QUOI FAIRE ?", highlight: true }],
     ],
-    subtitle:
-      "Une méthode claire, des étapes concrètes et un plan d'action pour avancer sans t'éparpiller.",
-    bullets: ["📘 Ebook complet", "⚡ Lecture rapide", "🔒 Accès à vie"],
-    ctaLabel: "Je veux ma copie",
+    subtitleLines: [
+      "En 1 heure, découvre comment trouver TA voie,",
+      "celle où tu prendras enfin du plaisir à avancer.",
+    ],
+    bullets: [
+      "🎯 Accessible à tous les âges",
+      "🧠 Simple à appliquer",
+      "⚡ Résultats rapides",
+    ],
+    ctaLabel: "Trouve ta voie maintenant",
     headerCtaLabel: "Trouver ma voie",
-    videoHint: "Regarde la présentation avant de commencer.",
-    videoPlayLabel: "Lire la vidéo de présentation",
   },
   path: {
     titleBefore: "Dans",
     titleAfter: ", tu sauras :",
     steps: [
       {
-        title: "Clarifier ton point de départ et ce que tu veux vraiment.",
-        value: "89 €",
+        title: "Identifier rapidement ce qui te correspond.",
+        value: "25 000 FCFA",
       },
       {
-        title: "Choisir la bonne direction sans te laisser distraire.",
-        value: "79 €",
+        title: "Avancer vers tes désirs les plus fous.",
+        value: "15 000 FCFA",
       },
       {
-        title: "Construire un plan simple, réaliste et tenable.",
-        value: "69 €",
+        title: "Passer à l’action, même sans avoir confiance en toi.",
+        value: "10 000 FCFA",
       },
       {
-        title: "Passer à l'action avec des repères concrets.",
-        value: "59 €",
+        title: "Comment faire naître le plaisir.",
+        value: "20 000 FCFA",
       },
       {
-        title: "Mesurer tes progrès et ajuster le cap.",
-        value: "49 €",
+        title: "Reconnaître la bonne voie.",
+        value: "10 000 FCFA",
       },
     ],
   },
@@ -209,30 +214,28 @@ export const provisionalLandingContent: LandingContent = {
     title: "Tu reçois aussi",
     items: [
       {
-        emoji: "🎧",
-        title: "Le bonus audio",
+        emoji: "🗺️",
+        title: "Un plan d’action",
         description: [
-          { text: "Écoute l'essentiel de la méthode en " },
-          { text: "20 minutes", emphasis: true },
-          { text: ", même en déplacement." },
+          { text: "Un plan clair pour sortir du doute et trouver ta voie " },
+          { text: "en 30 jours.", emphasis: true },
         ],
-        value: "39 €",
+        value: "20 000 FCFA",
       },
       {
-        emoji: "🗂️",
-        title: "Le carnet d'action",
+        emoji: "🔬",
+        title: "Le protocole",
         description: [
-          { text: "Des fiches simples à imprimer pour passer " },
-          { text: "de l'idée au résultat", emphasis: true },
-          { text: "." },
+          { text: "6 activités qui te permettront d’en savoir plus sur toi, " },
+          { text: "ce que tu aimes.", emphasis: true },
         ],
-        value: "29 €",
+        value: "30 000 FCFA",
       },
     ],
   },
   pricing: {
     valueTotalLabel: "Valeur totale",
-    valueTotal: "413 €",
+    valueTotal: "130 000 FCFA",
     priceLabel: "Ton prix",
     priceLines: ["Accès à vie", "Paiement unique"],
     ctaLabel: "Tout commence ici",
@@ -244,7 +247,7 @@ export const provisionalLandingContent: LandingContent = {
   checkout: {
     title: "Reçois ton accès",
     description:
-      "Renseigne ton nom et ton email pour recevoir ton ebook après le paiement.",
+      "Renseigne ton nom et ton email pour recevoir ton guide personnalisé juste après le paiement.",
     nameLabel: "Nom complet",
     namePlaceholder: "Ton nom",
     emailLabel: "Adresse email",
@@ -259,33 +262,34 @@ export const provisionalLandingContent: LandingContent = {
   },
   socialProof: {
     title: "Ils ne sont plus perdus",
-    countCaption: "personnes ont déjà rejoint l'aventure",
-    previousLabel: "Témoignage précédent",
-    nextLabel: "Témoignage suivant",
+    countCaptionLines: ["personnes aidées à avancer", "vers leur voie."],
+    countCaption: "personnes aidées à avancer vers leur voie.",
+    previousLabel: "Avis précédent",
+    nextLabel: "Avis suivant",
     slideLabelTemplate: "Témoignage {index} sur {total}",
     dotLabelTemplate: "Aller au témoignage {index}",
     testimonials: [
       {
         src: "/placeholders/testimonial-1.svg",
-        alt: "Visuel de témoignage provisoire",
+        alt: "Retour de client",
         width: 720,
         height: 960,
       },
       {
         src: "/placeholders/testimonial-2.svg",
-        alt: "Visuel de témoignage provisoire",
+        alt: "Retour de client",
         width: 720,
         height: 960,
       },
       {
         src: "/placeholders/testimonial-3.svg",
-        alt: "Visuel de témoignage provisoire",
+        alt: "Retour de client",
         width: 720,
         height: 960,
       },
       {
         src: "/placeholders/testimonial-4.svg",
-        alt: "Visuel de témoignage provisoire",
+        alt: "Retour de client",
         width: 720,
         height: 960,
       },
@@ -293,58 +297,89 @@ export const provisionalLandingContent: LandingContent = {
   },
   strongMessage: {
     titleLines: [
-      [{ text: "LE CHANGEMENT" }],
-      [{ text: "COMMENCE ICI", highlight: true }],
+      [{ text: "Oublie la discipline" }],
+      [{ text: "que tu connais !", highlight: true }],
     ],
     paragraphs: [
       [
-        { text: "La différence entre ceux qui avancent et les autres ne tient pas au talent." },
+        { text: "Ceux qui réussissent ne sont " },
+        { text: "pas ceux qui souffrent le plus.", emphasis: true },
       ],
       [
-        { text: "Elle tient à une " },
-        { text: "méthode claire", emphasis: true },
-        { text: ", répétée avec régularité." },
+        { text: "Ce sont ceux qui prennent " },
+        { text: "tellement de plaisir", emphasis: true },
+        { text: " qu’ils ne voient plus l’effort " },
+        { text: "comme un sacrifice.", emphasis: true },
       ],
       [
-        { text: "Ce guide te donne les repères pour " },
-        { text: "commencer aujourd'hui", emphasis: true },
-        { text: ", à ton rythme." },
+        { text: "⚖️ " },
+        { text: "Tu as le choix :", emphasis: true },
+        {
+          text: " te forcer dans une voie qui n’est pas la tienne, ou la choisir correctement et ",
+        },
+        { text: "être discipliné sans même le vouloir.", emphasis: true },
       ],
     ],
-    ctaLabel: "Je commence maintenant",
+    ctaLabel: "Trouve ta voie maintenant",
   },
   faq: {
     title: "Tes questions.",
     items: [
       {
-        question: "À qui s'adresse ce guide ?",
+        question: "Et si ça ne me convient pas ?",
         answer:
-          "Aux personnes qui veulent avancer avec une méthode simple, sans se disperser entre mille conseils contradictoires.",
+          "Si tu n’es pas convaincu, tu peux demander un remboursement sous 7 jours et on règle ça rapidement.",
       },
       {
-        question: "Comment vais-je recevoir mon ebook ?",
+        question: "Où est l’arnaque ?",
         answer:
-          "Après validation du paiement, tu reçois un email avec un lien de téléchargement sécurisé et personnel.",
+          "Y’en a pas. Le guide découpe la question « Que faire de ma vie ? » en étapes simples et concrètes.",
+        paragraphs: [
+          [{ text: "Y’en a pas, et je t’explique pourquoi." }],
+          [
+            { text: "Comment ça marche :", emphasis: true },
+            {
+              text: " en 1 heure de lecture claire, tu comprends comment trouver ta voie, puis tu passes à l’action avec un plan d’action et 6 activités pour tester ce que tu aimes vraiment.",
+            },
+          ],
+          [
+            { text: "Pourquoi ça marche :", emphasis: true },
+            {
+              text: " parce que tu n’as plus à deviner. « Que faire de ma vie ? » est une question trop grande. Le guide la découpe en étapes : tu identifies ce qui te correspond, tu reconnais la bonne voie à ce que tu ressens, et tu avances avec un plan concret.",
+            },
+          ],
+          [
+            {
+              text: "Et si après ces étapes il te manque encore des repères, les 6 activités arrivent : tu testes, tu gardes ce qui te donne envie de continuer, tu laisses tomber le reste.",
+            },
+          ],
+          [
+            {
+              text: "Il n’y a rien de magique là-dedans : uniquement des principes simples et vérifiables dès que tu les appliques.",
+            },
+          ],
+        ],
       },
       {
-        question: "Puis-je le lire sur mon téléphone ?",
+        question: "Je paie une seule fois ?",
         answer:
-          "Oui. Le fichier est au format PDF et se lit sur téléphone, tablette ou ordinateur.",
+          "Oui. Paiement unique, pas d’abonnement. Tu gardes ton guide à vie.",
       },
       {
-        question: "Le paiement est-il sécurisé ?",
+        question: "Comment on y a accès ?",
         answer:
-          "Le paiement est traité par notre prestataire de paiement. Tu ne partages jamais tes informations bancaires sur ce site.",
+          "Juste après ton paiement, tu reçois un email avec ton lien personnel pour télécharger ton guide PDF immédiatement.",
       },
       {
-        question: "Et si le contenu ne me convient pas ?",
+        question: "C’est quel format ?",
         answer:
-          "La garantie indiquée sur cette page s'applique. Contacte-nous dans le délai prévu pour demander un remboursement.",
+          "Un guide PDF personnalisé à ton nom, clair et structuré, lisible sur téléphone, tablette ou ordinateur, avec le plan d’action et les exercices pratiques.",
       },
     ],
   },
   footer: {
     links: [
+      { label: "Mon achat", href: "/downloads/resend" },
       { label: "Mentions légales", href: "/mentions-legales" },
       { label: "CGV", href: "/cgv" },
     ],
@@ -353,7 +388,7 @@ export const provisionalLandingContent: LandingContent = {
     mentions: {
       title: "Mentions légales",
       paragraphs: [
-        "Ce contenu est provisoire et sera remplacé par les informations légales de l'éditeur.",
+        "Ce contenu est provisoire et sera remplacé par les informations légales de l’éditeur.",
         "Éditeur, hébergeur et coordonnées de contact seront ajoutés ici.",
       ],
     },

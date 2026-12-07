@@ -101,13 +101,18 @@ export function HomePage() {
               className="card catalog-card"
             >
               <img src={resolveAssetUrl(item.cover_url)} alt={item.title} />
-              <strong>{item.title}</strong>
+              <strong className="catalog-card-title">{item.title}</strong>
               <span className="muted">{item.summary}</span>
-              <div className="actions-row" style={{ justifyContent: "space-between" }}>
-                <strong>{formatPrice(item.price)}</strong>
-                {item.purchases_count !== null && settings.show_purchases_count && (
-                  <span className="muted">{item.purchases_count} achats</span>
-                )}
+              <div className="catalog-card-footer">
+                <strong className="catalog-card-price">
+                  {formatPrice(item.price)}
+                </strong>
+                {item.purchases_count !== null &&
+                  settings.show_purchases_count && (
+                    <span className="muted">
+                      {item.purchases_count} achats
+                    </span>
+                  )}
               </div>
             </Link>
           ))}

@@ -3,7 +3,11 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { fetchOrderStatus, resendDownloadLink } from "../api/endpoints";
 import { formatDateTime, formatPrice } from "../lib/format";
-import type { OrderCreateResponse, OrderStatus, OrderStatusResponse } from "../types/api";
+import type {
+  OrderCreateResponse,
+  OrderStatus,
+  OrderStatusResponse,
+} from "../types/api";
 
 interface OrderLocationState {
   order?: OrderCreateResponse;
@@ -96,11 +100,13 @@ export function OrderStatusPage() {
     [publicId],
   );
 
+  const hasInitialOrder = Boolean(routeState?.order);
+
   useEffect(() => {
     const controller = new AbortController();
-    void loadStatus(Boolean(order), controller.signal);
+    void loadStatus(hasInitialOrder, controller.signal);
     return () => controller.abort();
-  }, [loadStatus]);
+  }, [hasInitialOrder, loadStatus]);
 
   useEffect(() => {
     if (!order || order.status !== "pending") {
@@ -151,8 +157,8 @@ export function OrderStatusPage() {
     return (
       <section className="card">
         <div className="alert alert-error">{error}</div>
-        <Link to="/" className="btn btn-secondary">
-          Retour à l'accueil
+        <Link to="/" className="btn btn-outline">
+          Retour à l’accueil
         </Link>
       </section>
     );
@@ -167,7 +173,7 @@ export function OrderStatusPage() {
       <section className="card">
         <div
           className="actions-row"
-          style={{ justifyContent: "space-between", marginBottom: 16 }}
+          style={{ justifyContent: "space-between", marginBottom: 14 }}
         >
           <h1 className="title-xl" style={{ margin: 0 }}>
             Suivi de commande
@@ -179,63 +185,77 @@ export function OrderStatusPage() {
 
         {error && <div className="alert alert-error">{error}</div>}
 
-        <p className="muted" style={{ marginTop: 0 }}>
-          Référence commande : <code>{order.public_id}</code>
-        </p>
-        <p>
-          Montant : <strong>{formatPrice(order.amount, order.currency)}</strong>
-        </p>
-        <p className="muted">
-          Créée le {formatDateTime(order.created_at)}
-          {order.paid_at ? ` · Payée le ${formatDateTime(order.paid_at)}` : ""}
-        </p>
+        <div className="order-meta-list">
+          <div className="order-meta-row">
+            <span className="order-meta-label">Référence</span>
+            <code className="order-code">{order.public_id}</code>
+          </div>
+          <div className="order-meta-row">
+            <span className="order-meta-label">Montant</span>
+            <strong>{formatPrice(order.amount, order.currency)}</strong>
+          </div>
+          <div className="order-meta-row">
+            <span className="order-meta-label">Créée le</span>
+            <span>{formatDateTime(order.created_at)}</span>
+          </div>
+          {order.paid_at ? (
+            <div className="order-meta-row">
+              <span className="order-meta-label">Payée le</span>
+              <span>{formatDateTime(order.paid_at)}</span>
+            </div>
+          ) : null}
+        </div>
 
         {order.status === "pending" && (
-          <div style={{ marginTop: 20 }}>
-            <div className="alert alert-warn">
-              Votre commande est en attente de règlement. Cette page se met à
-              jour automatiquement dès confirmation du paiement.
-              {order.payment_expires_at && (
+          <div className="section-stack" style={{ gap: 12 }}>
+            <div className="alert alert-warn" style={{ marginBottom: 0 }}>
+              Ta commande est en attente de règlement. Cette page se met à jour
+              automatiquement dès confirmation du paiement.
+              {order.payment_expires_at ? (
                 <>
                   {" "}
-                  Lien valable jusqu'au{" "}
+                  Lien valable jusqu’au{" "}
                   {formatDateTime(order.payment_expires_at)}.
                 </>
-              )}
+              ) : null}
             </div>
-            <div className="actions-row">
-              {order.payment_url && (
-                <a
-                  href={order.payment_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary"
-                  style={{ width: "auto" }}
-                >
-                  Procéder au paiement
-                </a>
-              )}
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={refreshing}
-                onClick={() => void loadStatus(false)}
+            {order.payment_url ? (
+              <a
+                href={order.payment_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
               >
-                {refreshing ? "Vérification..." : "Actualiser le statut"}
-              </button>
-            </div>
+                Procéder au paiement →
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={refreshing}
+              onClick={() => void loadStatus(false)}
+            >
+              {refreshing ? "Vérification..." : "Actualiser le statut"}
+            </button>
           </div>
         )}
 
         {order.status === "paid" && (
-          <div style={{ marginTop: 20 }}>
+          <div className="divider-top">
             <div className="alert alert-success">
-              Paiement reçu ! Votre PDF personnalisé est en cours de préparation
-              et le lien de téléchargement est envoyé par email.
+              Paiement reçu ! Ton PDF personnalisé est prêt et ton lien de
+              téléchargement est envoyé par email.
             </div>
 
-            <h2 style={{ fontSize: "1.1rem", marginTop: 20 }}>
-              Renvoyer le lien de téléchargement
+            <h2
+              style={{
+                fontSize: 18,
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
+                margin: "0 0 12px",
+              }}
+            >
+              Renvoyer le lien par email
             </h2>
             {resendError && (
               <div className="alert alert-error">{resendError}</div>
@@ -245,7 +265,7 @@ export function OrderStatusPage() {
             )}
             <form onSubmit={handleResend}>
               <div className="field">
-                <label htmlFor="resend-email">Email utilisé lors de l'achat</label>
+                <label htmlFor="resend-email">Email utilisé lors de l’achat</label>
                 <input
                   id="resend-email"
                   className="input"
@@ -253,41 +273,41 @@ export function OrderStatusPage() {
                   required
                   value={resendEmail}
                   onChange={(e) => setResendEmail(e.target.value)}
-                  placeholder="vous@exemple.com"
+                  placeholder="toi@exemple.com"
                 />
               </div>
               <button
                 type="submit"
-                className="btn btn-secondary"
+                className="btn btn-primary"
                 disabled={resendSending}
               >
-                {resendSending ? "Envoi..." : "Renvoyer le lien par email"}
+                {resendSending ? "Envoi..." : "Renvoyer mon lien →"}
               </button>
             </form>
           </div>
         )}
 
         {order.status === "manual_review" && (
-          <div className="alert alert-warn" style={{ marginTop: 20 }}>
-            Votre paiement nécessite une vérification manuelle. Vous recevrez
-            votre lien dès validation.
+          <div className="alert alert-warn" style={{ marginBottom: 0 }}>
+            Ton paiement nécessite une vérification manuelle. Tu recevras ton
+            lien dès validation.
           </div>
         )}
 
         {(order.status === "expired" ||
           order.status === "failed" ||
           order.status === "refunded") && (
-          <div style={{ marginTop: 20 }}>
-            <div className="alert alert-error">
+          <div className="section-stack" style={{ gap: 12 }}>
+            <div className="alert alert-error" style={{ marginBottom: 0 }}>
               {order.status === "expired" &&
-                "Le délai de paiement a expiré. Vous pouvez créer une nouvelle commande."}
+                "Le délai de paiement a expiré. Tu peux créer une nouvelle commande."}
               {order.status === "failed" &&
-                "Le paiement n'a pas abouti. Vous pouvez réessayer avec une nouvelle commande."}
+                "Le paiement n’a pas abouti. Tu peux réessayer avec une nouvelle commande."}
               {order.status === "refunded" &&
                 "Cette commande a été remboursée et les téléchargements ont été révoqués."}
             </div>
-            <Link to="/" className="btn btn-secondary">
-              Retourner à la page de vente
+            <Link to="/" className="btn btn-primary">
+              Retourner à la page de vente →
             </Link>
           </div>
         )}

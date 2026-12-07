@@ -8,22 +8,19 @@ interface BonusSectionProps {
 
 export function BonusSection({ bonuses }: BonusSectionProps) {
   return (
-    <section className="landing-section" aria-labelledby="bonus-title">
+    <section className="bonus-section" aria-labelledby="bonus-title">
       <h2 className="section-title" id="bonus-title">
         {bonuses.title}
       </h2>
       <div className="bonus-list">
         {bonuses.items.map((item, index) => (
           <article className="bonus-card" key={`bonus-${index}`}>
-            <span className="bonus-emoji" aria-hidden="true">
-              {item.emoji}
-            </span>
-            <div className="bonus-content">
-              <h3 className="bonus-title">{item.title}</h3>
-              <p className="bonus-description">
-                <RichText runs={item.description} />
-              </p>
-            </div>
+            <h3 className="bonus-title">
+              <span aria-hidden="true">{item.emoji}</span> {item.title}
+            </h3>
+            <p className="bonus-description">
+              <RichText runs={item.description} />
+            </p>
             <ValueTag value={item.value} />
           </article>
         ))}

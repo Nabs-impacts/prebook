@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page de vente — référence visuelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0a0a;
+  --paper: #ffffff;
+  --blue: #0a57d6;
+  --blue-line: #1f6af0;
+  --blue-halo: #dce8fb;
+  --grey-bg: #f3f3f5;
+  --grey-text: #6b6b72;
+  --grey-line: #e6e6ea;
+  --red: #ff3b30;
+  --amber: #f5a623;
+  --col: 600px;
+  --radius-card: 20px;
+  --shadow-card: 0 12px 32px rgba(10, 10, 10, 0.08), 0 2px 6px rgba(10, 10, 10, 0.04);
+  --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.4;
+}
+.col { max-width: var(--col); margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+section { padding-top: 64px; }
+
+.hl {
+  background: var(--blue);
+  color: #fff;
+  padding: 0 0.16em;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+h1, h2.display {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+h1 { font-size: clamp(33px, 9.4vw, 54px); text-align: center; }
+h2.display { font-size: clamp(29px, 7.6vw, 40px); }
+h2.plain {
+  font-size: clamp(30px, 8vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.sub { text-align: center; color: var(--grey-text); font-size: clamp(17px, 4.4vw, 22px); line-height: 1.45; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 72px; border: 0; border-radius: 999px;
+  background: var(--ink); color: #fff; font: 700 clamp(17px, 4.6vw, 21px)/1 var(--font);
+  cursor: pointer; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+  box-shadow: 0 10px 24px rgba(10,10,10,.18);
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(10,10,10,.24); }
+.btn:active { transform: translateY(0); }
+.btn.white { background: #fff; color: var(--ink); box-shadow: none; }
+.btn:focus-visible, .nav-btn:focus-visible, .faq-q:focus-visible, .arrow:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+
+/* En-tête */
+.top {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--grey-line);
+}
+.top .col { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+.who { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--grey-bg); display: grid; place-items: center; overflow: hidden; flex: none; }
+.who-name { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: clamp(15px, 4.2vw, 18px); white-space: nowrap; }
+.who-sub { color: var(--grey-text); font-size: 14.5px; margin-top: 1px; }
+.nav-btn {
+  background: var(--ink); color: #fff; border: 0; border-radius: 999px;
+  padding: 14px 22px; font: 700 15.5px/1 var(--font); cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+
+/* Hero */
+.hero { padding-top: 40px; }
+.hero .sub { margin-top: 20px; }
+.video {
+  position: relative; margin-top: 32px; aspect-ratio: 16 / 9; border-radius: var(--radius-card);
+  overflow: hidden; box-shadow: var(--shadow-card);
+  background: linear-gradient(135deg, #1b2a4a 0%, #0d1424 100%);
+  display: grid; place-items: center; cursor: pointer;
+}
+.video .play {
+  width: 84px; height: 60px; border-radius: 18px; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.video .tag { position: absolute; left: 18px; top: 16px; color: #fff; font-weight: 700; font-size: 18px; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px 0 22px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 999px;
+  background: var(--grey-bg); border: 1px solid var(--grey-line); font-weight: 600; font-size: 17px;
+}
+
+/* Parcours */
+.path-title { padding-top: 72px; }
+.path { position: relative; height: 1010px; margin: 8px -12px 0; }
+.path::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(10,10,10,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10,10,10,.045) 1px, transparent 1px);
+  background-size: 38px 38px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+.path svg.curve { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.path .line {
+  fill: none; stroke: var(--blue-line); stroke-width: 22; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+.path.drawn .line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s cubic-bezier(.5,.05,.25,1); }
+.path .star { position: absolute; left: 11%; top: 775px; width: 21%; min-width: 96px; max-width: 132px; }
+.step {
+  position: absolute; left: 36%; right: 2.5%;
+  background: #fff; border-radius: 18px; padding: 18px 18px 18px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  box-shadow: var(--shadow-card);
+}
+.step .num {
+  flex: none; width: 28px; height: 28px; border-radius: 8px; background: #1a6ff0; color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 15px; margin-top: 1px;
+}
+.step p { font-weight: 600; font-size: clamp(15px, 4vw, 18px); line-height: 1.3; }
+.value {
+  position: absolute; right: -8px; top: -16px; background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 7px 14px; font-weight: 800; font-size: 16px; white-space: nowrap; transform: rotate(2.5deg);
+  box-shadow: 0 6px 14px rgba(0,0,0,.22);
+}
+.value small { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; opacity: .85; margin-right: 4px; }
+
+/* Bonus */
+.bonus-list { display: grid; gap: 26px; margin-top: 28px; }
+.bonus {
+  position: relative; background: #fff; border-radius: var(--radius-card); padding: 22px 22px 22px;
+  box-shadow: var(--shadow-card);
+}
+.bonus h3 { font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.bonus p { margin-top: 8px; color: var(--grey-text); font-size: 18px; line-height: 1.5; }
+.bonus p b { color: var(--ink); font-weight: 700; }
+.bonus .value { right: -6px; top: -16px; }
+
+/* Prix */
+.price { margin-top: 56px; background: var(--ink); color: #fff; border-radius: 28px; padding: 30px 30px 26px; }
+.price-top { display: flex; justify-content: space-between; align-items: flex-start; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; font-size: 16px; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.total { margin-top: 26px; padding-bottom: 22px; border-bottom: 1px solid rgba(255,255,255,.16); font-weight: 700; font-size: 22px; }
+.total { gap: 12px; white-space: nowrap; }
+.total .old { color: var(--red); font-weight: 800; font-size: clamp(24px, 7.4vw, 34px); }
+.yours { margin-top: 20px; align-items: flex-end; }
+.yours .lbl { font-weight: 700; font-size: 22px; }
+.yours .meta { color: #a8a8b0; font-size: 17px; line-height: 1.35; margin-top: 4px; white-space: nowrap; }
+.yours .amount { font-size: clamp(54px, 15vw, 82px); font-weight: 800; letter-spacing: -0.04em; line-height: .95; white-space: nowrap; }
+.price .btn { margin-top: 24px; height: 74px; }
+.guar { text-align: center; margin-top: 18px; font-weight: 700; font-size: 17px; }
+.urgency { text-align: center; margin-top: 12px; color: var(--amber); font-size: 15.5px; }
+.fine { text-align: center; color: #a8a8b0; font-size: 15.5px; margin-top: 2px; }
+
+/* Preuve sociale */
+.proof { text-align: center; }
+.proof .big { font-size: clamp(120px, 38vw, 210px); font-weight: 900; letter-spacing: -0.06em; line-height: .95; margin-top: 18px; }
+.proof .cap { font-weight: 700; font-size: 22px; line-height: 1.25; max-width: 14em; margin: 8px auto 0; }
+.carousel { margin-top: 28px; }
+.track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-card); }
+.track::-webkit-scrollbar { display: none; }
+.slide {
+  flex: 0 0 100%; scroll-snap-align: center; height: 220px; border-radius: var(--radius-card);
+  background: #36393f; color: #dcddde; padding: 20px; text-align: left; font-size: 17px; line-height: 1.5;
+}
+.slide strong { color: #fff; }
+.car-ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+.arrow { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+.dots { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
+.dot { width: 8px; height: 8px; border-radius: 99px; background: #d4d4d9; transition: width .25s ease, background .25s ease; }
+.dot.on { width: 30px; background: #1a6ff0; }
+
+/* Message fort */
+.message h2 { text-align: center; }
+.panel { margin-top: 28px; background: var(--grey-bg); border-radius: 24px; padding: 26px 24px; }
+.panel p { font-size: 19px; line-height: 1.55; }
+.panel p + p { margin-top: 18px; }
+.panel b { font-weight: 700; }
+.message .btn { margin-top: 28px; }
+
+/* FAQ */
+.faq h2 { margin-bottom: 26px; }
+.faq-item { border-bottom: 1px solid var(--grey-line); }
+.faq-item:first-of-type { border-top: 0; }
+.faq-q {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: none; border: 0; padding: 24px 0; text-align: left; font: 700 19px/1.3 var(--font); color: var(--ink); cursor: pointer;
+}
+.faq-q .pm { font-weight: 400; font-size: 26px; color: #8a8a92; line-height: 1; flex: none; }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.faq-a > div { overflow: hidden; }
+.faq-a p { padding-bottom: 22px; color: var(--grey-text); font-size: 18px; line-height: 1.55; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+
+footer { text-align: center; color: #9a9aa2; font-size: 14.5px; padding: 64px 16px 120px; }
+footer a { color: inherit; margin: 0 6px; }
+
+.buybar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255,255,255,0), #fff 40%);
+  transform: translateY(110%); transition: transform .3s ease; display: none;
+}
+.buybar.show { transform: translateY(0); }
+.buybar .btn { height: 60px; }
+
+@media (max-width: 720px) {
+  .buybar { display: block; }
+  .path { margin-left: -8px; margin-right: -8px; }
+  .step { left: 30%; padding: 14px 14px 14px 12px; }
+  .value { font-size: 14px; padding: 6px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .path .line { stroke-dashoffset: 0; transition: none; }
+  .faq-a, .buybar, .btn, .dot { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="col">
+    <div class="who">
+      <div class="avatar" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#b9b9c0"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.4-7 8.5-7s7.7 2.4 8.5 7z"/></svg>
+      </div>
+      <div>
+        <div class="who-name">Nom du créateur
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Compte vérifié"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.3 3.3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="who-sub">00K followers</div>
+      </div>
+    </div>
+    <a class="nav-btn" href="#prix">Obtenir le guide</a>
+  </div>
+</header>
+
+<main>
+<section class="hero col" id="hero">
+  <h1>Tu veux enfin<br><mark class="hl">comprendre</mark>,<br>sans perdre<br><mark class="hl">des mois ?</mark></h1>
+  <p class="sub">Un guide clair en PDF pour passer à l’action, étape par étape, à ton rythme.</p>
+
+  <div class="video" role="button" tabindex="0" aria-label="Lire la vidéo de présentation">
+    <div class="tag">Vidéo de présentation</div>
+    <div class="play"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#0a0a0a"/></svg></div>
+  </div>
+
+  <div class="pills">
+    <span class="pill">📘 Format PDF</span>
+    <span class="pill">🧠 Simple à appliquer</span>
+    <span class="pill">⚡ Accès immédiat</span>
+  </div>
+  <a class="btn" href="#prix" id="heroCta">Découvre le guide maintenant →</a>
+</section>
+
+<section class="col path-title">
+  <h2 class="display">Dans <mark class="hl">Nom du guide</mark>,<br>tu sauras :</h2>
+</section>
+<div class="col">
+  <div class="path" id="path">
+    <svg class="curve" viewBox="0 0 625 1010" preserveAspectRatio="none" aria-hidden="true">
+      <path class="line" pathLength="1" d="M80 40 C140 110 190 150 178 232 C165 322 85 360 80 452 C75 548 160 600 186 662 C206 716 150 760 130 806"/>
+      <circle cx="80" cy="40" r="26" fill="#dce8fb" style="vector-effect:non-scaling-stroke"/>
+      <circle cx="80" cy="40" r="14" fill="#1f6af0"/>
+    </svg>
+    <svg class="star" viewBox="0 0 120 124" aria-hidden="true">
+      <defs>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f7b500"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
+      </defs>
+      <path transform="translate(0 9)" d="M60 6 L75 42 L114 45 L84 70 L94 108 L60 87 L26 108 L36 70 L6 45 L45 42 Z" fill="#7a4a00" stroke="#7a4a00" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M60 6 L75 42 L114 45 L84 70 L94 108 L60 87 L26 108 L36 70 L6 45 L45 42 Z" fill="url(#gold)" stroke="#e39a00" stroke-width="10" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="step" style="top:40px"><span class="num">1</span><p>Premier bénéfice concret du guide, en une phrase.</p><span class="value"><small>VALEUR</small>25 000 FCFA</span></div>
+    <div class="step" style="top:235px"><span class="num">2</span><p>Deuxième bénéfice concret du guide, en une phrase.</p><span class="value"><small>VALEUR</small>15 000 FCFA</span></div>
+    <div class="step" style="top:430px"><span class="num">3</span><p>Troisième bénéfice concret du guide.</p><span class="value"><small>VALEUR</small>10 000 FCFA</span></div>
+    <div class="step" style="top:625px"><span class="num">4</span><p>Quatrième bénéfice concret du guide.</p><span class="value"><small>VALEUR</small>20 000 FCFA</span></div>
+    <div class="step" style="top:820px"><span class="num">5</span><p>Cinquième bénéfice concret du guide.</p><span class="value"><small>VALEUR</small>10 000 FCFA</span></div>
+  </div>
+</div>
+
+<section class="col">
+  <h2 class="plain">Tu reçois aussi</h2>
+  <div class="bonus-list">
+    <article class="bonus">
+      <h3><span aria-hidden="true">🗺️</span> Premier bonus</h3>
+      <p>Description courte du bonus avec un <b>passage important en gras</b>.</p>
+      <span class="value"><small>VALEUR</small>20 000 FCFA</span>
+    </article>
+    <article class="bonus">
+      <h3><span aria-hidden="true">🔬</span> Deuxième bonus</h3>
+      <p>Description courte du bonus avec <b>un autre passage clé</b> à retenir.</p>
+      <span class="value"><small>VALEUR</small>30 000 FCFA</span>
+    </article>
+  </div>
+
+  <div class="price" id="prix">
+    <div class="price-top">
+      <svg width="30" height="30" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 6 L75 42 L114 45 L84 70 L94 108 L60 87 L26 108 L36 70 L6 45 L45 42 Z" fill="#f7b500"/></svg>
+      <span>Nom du guide</span>
+    </div>
+    <div class="row total"><span>Valeur totale</span><span class="old">130 000 FCFA</span></div>
+    <div class="row yours">
+      <div><div class="lbl">Ton prix</div><div class="meta">Accès à vie<br>Paiement unique</div></div>
+      <div class="amount">9 900 F</div>
+    </div>
+    <a class="btn white" href="#prix">Tout commence ici →</a>
+    <div class="guar">✓ Garantie de remboursement (texte à valider)</div>
+    <div class="urgency">Obtiens ton accès à 9 900 FCFA</div>
+    <div class="fine">Texte d’urgence provisoire, à garder seulement s’il est vrai.</div>
+  </div>
+</section>
+
+<section class="col proof">
+  <h2 class="display" style="text-align:center"><mark class="hl">Ils ont déjà avancé</mark></h2>
+  <div class="big">000</div>
+  <p class="cap">personnes ont déjà fait le premier pas.</p>
+
+  <div class="carousel">
+    <div class="track" id="track">
+      <div class="slide"><strong>Prénom</strong> 14:10<br>Message de témoignage provisoire. Remplacer par une vraie capture d’écran d’un vrai client.</div>
+      <div class="slide"><strong>Prénom</strong> 09:32<br>Deuxième témoignage provisoire.</div>
+      <div class="slide"><strong>Prénom</strong> 21:05<br>Troisième témoignage provisoire.</div>
+      <div class="slide"><strong>Prénom</strong> 18:47<br>Quatrième témoignage provisoire.</div>
+      <div class="slide"><strong>Prénom</strong> 11:20<br>Cinquième témoignage provisoire.</div>
+    </div>
+    <div class="car-ctl">
+      <button class="arrow" id="prev" aria-label="Précédent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <button class="arrow" id="next" aria-label="Suivant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="col message">
+  <h2 class="display" style="text-align:center">Sors de la<br><mark class="hl">théorie !</mark></h2>
+  <div class="panel">
+    <p>Premier paragraphe du message fort, avec <b>une idée centrale</b> mise en avant.</p>
+    <p>Deuxième paragraphe qui développe l’idée, avec <b>quelques mots clés</b> en gras.</p>
+    <p>⚖️ <b>Tu as le choix :</b> conclusion qui invite à passer à l’action.</p>
+  </div>
+  <a class="btn" href="#prix">Je passe à l’action →</a>
+</section>
+
+<section class="col faq">
+  <h2 class="plain" style="font-size:clamp(30px,8vw,40px)">Tes questions.</h2>
+  <div id="faq">
+    <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Première question fréquente ?</span><span class="pm">+</span></button><div class="faq-a"><div><p>Réponse courte et honnête à la première question.</p></div></div></div>
+    <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Deuxième question fréquente ?</span><span class="pm">+</span></button><div class="faq-a"><div><p>Réponse courte et honnête à la deuxième question.</p></div></div></div>
+    <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Je paie une seule fois ?</span><span class="pm">+</span></button><div class="faq-a"><div><p>Oui, le paiement est unique et l’accès est à vie (à confirmer).</p></div></div></div>
+    <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Comment j’y ai accès ?</span><span class="pm">+</span></button><div class="faq-a"><div><p>Tu reçois un lien de téléchargement par email juste après le paiement.</p></div></div></div>
+    <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>C’est quel format ?</span><span class="pm">+</span></button><div class="faq-a"><div><p>Un PDF personnalisé à ton nom, lisible sur téléphone et ordinateur.</p></div></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  © 2026 Nom du créateur<br>
+  <a href="#">Mentions légales</a>·<a href="#">CGV</a>
+</footer>
+
+<div class="buybar" id="buybar"><a class="btn" href="#prix">Obtenir le guide →</a></div>
+
+<script>
+(function () {
+  var path = document.getElementById('path');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es, o) {
+      es.forEach(function (e) { if (e.isIntersecting) { path.classList.add('drawn'); o.disconnect(); } });
+    }, { threshold: 0.2 }).observe(path);
+  } else { path.classList.add('drawn'); }
+
+  var track = document.getElementById('track');
+  var slides = track.children;
+  var dots = document.getElementById('dots');
+  for (var i = 0; i < slides.length; i++) { var d = document.createElement('span'); d.className = 'dot'; dots.appendChild(d); }
+  function current() { return Math.round(track.scrollLeft / (slides[0].offsetWidth + 12)); }
+  function paint() { var c = current(); for (var i = 0; i < dots.children.length; i++) dots.children[i].classList.toggle('on', i === c); }
+  function go(n) { n = Math.max(0, Math.min(slides.length - 1, n)); track.scrollTo({ left: n * (slides[0].offsetWidth + 12), behavior: 'smooth' }); }
+  track.addEventListener('scroll', function () { window.requestAnimationFrame(paint); });
+  document.getElementById('prev').addEventListener('click', function () { go(current() - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(current() + 1); });
+  paint();
+
+  var items = document.querySelectorAll('.faq-item');
+  items.forEach(function (it) {
+    var btn = it.querySelector('.faq-q');
+    btn.addEventListener('click', function () {
+      var open = it.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.pm').textContent = open ? '−' : '+';
+    });
+  });
+
+  var bar = document.getElementById('buybar');
+  var cta = document.getElementById('heroCta');
+  var price = document.getElementById('prix');
+  function bar_() {
+    var pastHero = cta.getBoundingClientRect().bottom < 0;
+    var pr = price.getBoundingClientRect();
+    var onPrice = pr.top < window.innerHeight && pr.bottom > 0;
+    bar.classList.toggle('show', pastHero && !onPrice);
+  }
+  window.addEventListener('scroll', bar_, { passive: true });
+  bar_();
+})();
+</script>
+</body>
+</html>

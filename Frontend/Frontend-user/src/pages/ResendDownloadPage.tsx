@@ -33,11 +33,11 @@ export function ResendDownloadPage() {
   }
 
   return (
-    <section className="card" style={{ maxWidth: 540, margin: "0 auto" }}>
-      <h1 className="title-xl">Retrouver mon ebook</h1>
-      <p className="muted">
-        Entrez votre identifiant de commande et votre email d'achat pour
-        recevoir un nouveau lien de téléchargement.
+    <section className="card">
+      <h1 className="title-xl">Retrouver mon achat</h1>
+      <p className="summary">
+        Entre ton identifiant de commande et ton email d’achat pour recevoir un
+        nouveau lien de téléchargement.
       </p>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -58,7 +58,7 @@ export function ResendDownloadPage() {
         </div>
 
         <div className="field">
-          <label htmlFor="buyer-email">Email d'achat</label>
+          <label htmlFor="buyer-email">Email d’achat</label>
           <input
             id="buyer-email"
             className="input"
@@ -66,12 +66,12 @@ export function ResendDownloadPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="vous@exemple.com"
+            placeholder="toi@exemple.com"
           />
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Envoi..." : "Recevoir mon lien"}
+          {submitting ? "Envoi..." : "Recevoir mon lien →"}
         </button>
       </form>
     </section>

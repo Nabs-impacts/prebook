@@ -3,10 +3,10 @@ import type { LandingCreator } from "../../content/landing";
 interface SalesHeaderProps {
   creator: LandingCreator;
   ctaLabel: string;
-  onBuy: () => void;
+  ctaHref?: string;
 }
 
-function VerifiedBadge() {
+export function VerifiedBadge() {
   return (
     <svg
       className="verified-badge"
@@ -18,27 +18,35 @@ function VerifiedBadge() {
     >
       <path
         fill="currentColor"
-        d="M12 2.4 14.5 4l3 .1 1 2.8 2.4 1.8-1 2.8 1 2.8-2.4 1.8-1 2.8-3 .1L12 21.6 9.5 20l-3-.1-1-2.8L3.1 15.3l1-2.8-1-2.8 2.4-1.8 1-2.8 3-.1z"
+        d="M12 1.2l2.3 1.5 2.7-.4 1.2 2.5 2.5 1.2-.4 2.7L21.8 12l-1.5 2.3.4 2.7-2.5 1.2-1.2 2.5-2.7-.4L12 21.8l-2.3-1.5-2.7.4-1.2-2.5-2.5-1.2.4-2.7L2.2 12l1.5-2.3-.4-2.7 2.5-1.2 1.2-2.5 2.7.4z"
       />
       <path
-        fill="#FFFFFF"
-        d="m10.7 15.2-2.9-2.9 1.4-1.4 1.5 1.5 4.1-4.1 1.4 1.4z"
+        d="M7.8 12.3l3 3 5.5-6"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
 }
 
-export function SalesHeader({ creator, ctaLabel, onBuy }: SalesHeaderProps) {
+export function SalesHeader({
+  creator,
+  ctaLabel,
+  ctaHref = "#prix",
+}: SalesHeaderProps) {
   return (
     <header className="sales-header">
       <div className="sales-header-inner">
-        <div className="creator-identity">
+        <a href="#top" className="creator-identity">
           <img
             className="creator-avatar"
             src={creator.avatarUrl}
             alt={`Avatar de ${creator.name}`}
-            width={40}
-            height={40}
+            width={30}
+            height={30}
             loading="eager"
           />
           <div className="creator-meta">
@@ -48,10 +56,10 @@ export function SalesHeader({ creator, ctaLabel, onBuy }: SalesHeaderProps) {
             </p>
             <p className="creator-followers">{creator.followersLabel}</p>
           </div>
-        </div>
-        <button type="button" className="header-cta" onClick={onBuy}>
+        </a>
+        <a href={ctaHref} className="header-cta">
           {ctaLabel}
-        </button>
+        </a>
       </div>
     </header>
   );

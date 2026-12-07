@@ -1,35 +1,36 @@
 import type { LandingStrongMessage } from "../../content/landing";
-import { BuyButton } from "./BuyButton";
 import { Highlight } from "./Highlight";
 import { RichText } from "./RichText";
 
 interface StrongMessageSectionProps {
   message: LandingStrongMessage;
-  onBuy: () => void;
+  ctaHref?: string;
 }
 
 export function StrongMessageSection({
   message,
-  onBuy,
+  ctaHref = "#prix",
 }: StrongMessageSectionProps) {
   return (
     <section
       className="landing-section strong-message"
       aria-labelledby="strong-title"
     >
-      <h2 className="section-title strong-title" id="strong-title">
-        {message.titleLines.map((line, lineIndex) => (
-          <span className="strong-title-line" key={`strong-line-${lineIndex}`}>
-            {line.map((run, runIndex) =>
-              run.highlight ? (
-                <Highlight key={`strong-run-${runIndex}`}>{run.text}</Highlight>
-              ) : (
-                <span key={`strong-run-${runIndex}`}>{run.text}</span>
-              ),
-            )}
-          </span>
-        ))}
-      </h2>
+      <div className="stmt-title">
+        <h2 className="strong-title" id="strong-title">
+          {message.titleLines.map((line, lineIndex) => (
+            <span className="strong-title-line" key={`strong-line-${lineIndex}`}>
+              {line.map((run, runIndex) =>
+                run.highlight ? (
+                  <Highlight key={`strong-run-${runIndex}`}>{run.text}</Highlight>
+                ) : (
+                  <span key={`strong-run-${runIndex}`}>{run.text}</span>
+                ),
+              )}
+            </span>
+          ))}
+        </h2>
+      </div>
 
       <div className="strong-card">
         {message.paragraphs.map((runs, index) => (
@@ -39,7 +40,12 @@ export function StrongMessageSection({
         ))}
       </div>
 
-      <BuyButton label={message.ctaLabel} onClick={onBuy} />
+      <a href={ctaHref} className="buy-button">
+        <span>{message.ctaLabel}</span>
+        <span aria-hidden="true" className="buy-button-arrow">
+          →
+        </span>
+      </a>
     </section>
   );
 }
