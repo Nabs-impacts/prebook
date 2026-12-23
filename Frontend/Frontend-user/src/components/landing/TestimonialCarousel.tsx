@@ -94,8 +94,13 @@ export function TestimonialCarousel({
     fitTrackHeight(activeIndexRef.current);
     const onResize = () => fitTrackHeight(activeIndexRef.current);
     window.addEventListener("resize", onResize);
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        fitTrackHeight(activeIndexRef.current);
+      });
+    }
     return () => window.removeEventListener("resize", onResize);
-  }, [fitTrackHeight]);
+  }, [fitTrackHeight, testimonials]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -170,49 +175,97 @@ export function TestimonialCarousel({
         aria-label={regionLabel}
         onKeyDown={handleKeyDown}
       >
-        {testimonials.map((testimonial, index) => (
-          <li
-            className="carousel-slide"
-            key={`${testimonial.src}-${index}`}
-            ref={(node) => {
-              slideRefs.current[index] = node;
-            }}
-            role="group"
-            aria-roledescription="diapositive"
-            aria-label={formatTemplate(slideLabelTemplate, index + 1, total)}
-          >
-            {testimonial.videoUrl ? (
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                width={testimonial.width}
-                height={testimonial.height}
-                poster={testimonial.src}
-                src={testimonial.videoUrl}
-                onLoadedMetadata={() => {
-                  if (index === activeIndexRef.current) {
-                    fitTrackHeight(index);
-                  }
-                }}
-              />
-            ) : (
-              <img
-                src={testimonial.src}
-                alt={testimonial.alt}
-                width={testimonial.width}
-                height={testimonial.height}
-                loading="lazy"
-                decoding="async"
-                onLoad={() => {
-                  if (index === activeIndexRef.current) {
-                    fitTrackHeight(index);
-                  }
-                }}
-              />
-            )}
-          </li>
-        ))}
+        {testimonials.map((testimonial, index) => {
+          const isCard = Boolean(testimonial.paragraphs && testimonial.author);
+          const slideKey =
+            testimonial.src || testimonial.author || `slide-${index}`;
+          const safeRating = Math.max(
+            1,
+            Math.min(5, testimonial.rating ?? 5),
+          );
+
+          return (
+            <li
+              className={isCard ? "carousel-slide is-card" : "carousel-slide"}
+              key={`${slideKey}-${index}`}
+              ref={(node) => {
+                slideRefs.current[index] = node;
+              }}
+              role="group"
+              aria-roledescription="diapositive"
+              aria-label={formatTemplate(slideLabelTemplate, index + 1, total)}
+            >
+              {isCard ? (
+                <article className="testimonial-card">
+                  <div className="testimonial-head">
+                    <div
+                      className="testimonial-avatar"
+                      style={{
+                        backgroundColor: testimonial.avatarColor || "#0f172a",
+                      }}
+                      aria-hidden="true"
+                    >
+                      {testimonial.initials ||
+                        (testimonial.author ? testimonial.author[0] : "")}
+                    </div>
+                    <div className="testimonial-author-block">
+                      <p className="testimonial-author">{testimonial.author}</p>
+                      {testimonial.location ? (
+                        <p className="testimonial-location">
+                          {testimonial.location}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div
+                      className="testimonial-stars"
+                      aria-label={`${safeRating} sur 5`}
+                    >
+                      {"★".repeat(safeRating)}
+                      {"☆".repeat(5 - safeRating)}
+                    </div>
+                  </div>
+                  <div className="testimonial-body">
+                    {testimonial.paragraphs?.map((paragraph, pIndex) => (
+                      <p key={pIndex}>{paragraph}</p>
+                    ))}
+                  </div>
+                  {testimonial.date ? (
+                    <p className="testimonial-date">{testimonial.date}</p>
+                  ) : null}
+                </article>
+              ) : testimonial.videoUrl ? (
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  width={testimonial.width}
+                  height={testimonial.height}
+                  poster={testimonial.src}
+                  src={testimonial.videoUrl}
+                  onLoadedMetadata={() => {
+                    if (index === activeIndexRef.current) {
+                      fitTrackHeight(index);
+                    }
+                  }}
+                />
+              ) : (
+                <img
+                  src={testimonial.src}
+                  alt={testimonial.alt}
+                  width={testimonial.width}
+                  height={testimonial.height}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={() => {
+                    if (index === activeIndexRef.current) {
+                      fitTrackHeight(index);
+                    }
+                  }}
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       <div className="carousel-controls">
@@ -236,20 +289,24 @@ export function TestimonialCarousel({
         </button>
 
         <div className="carousel-dots">
-          {testimonials.map((testimonial, index) => (
-            <button
-              type="button"
-              key={`${testimonial.src}-dot-${index}`}
-              className={
-                index === activeIndex
-                  ? "carousel-dot is-active"
-                  : "carousel-dot"
-              }
-              aria-label={formatTemplate(dotLabelTemplate, index + 1, total)}
-              aria-current={index === activeIndex ? "true" : undefined}
-              onClick={() => goTo(index)}
-            />
-          ))}
+          {testimonials.map((testimonial, index) => {
+            const dotKey =
+              testimonial.src || testimonial.author || `dot-${index}`;
+            return (
+              <button
+                type="button"
+                key={`${dotKey}-dot-${index}`}
+                className={
+                  index === activeIndex
+                    ? "carousel-dot is-active"
+                    : "carousel-dot"
+                }
+                aria-label={formatTemplate(dotLabelTemplate, index + 1, total)}
+                aria-current={index === activeIndex ? "true" : undefined}
+                onClick={() => goTo(index)}
+              />
+            );
+          })}
         </div>
 
         <button

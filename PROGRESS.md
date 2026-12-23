@@ -39,7 +39,8 @@
 - La racine `/` affiche directement la page de vente lorsqu'un seul ebook est publié, sinon le catalogue existant reste affiché.
 - Les CTA d'en-tête, de hero, de message fort et la barre collante mobile défilent vers `#prix` ; le bouton de la carte prix ouvre le formulaire nom/email puis redirige vers `payment_url` (ou vers le suivi de commande sans lien).
 - Animations alignées sur `plusjamaisperdu.fr` : révélation progressive des sections, tracé animé de la courbe SVG au défilement, apparition séquentielle des 5 cartes, étoile finale et hauteur dynamique du carrousel (avec support vidéo/image).
-- Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001 et le frontend utilisateur 5173 pointé sur 8001.
+- Étoile finale (`StarIllustration.tsx`) remplacée par une médaille obsidienne et or brossé à 10 facettes éclairées géométriquement (lunette dorée chanfreinée et graduations fines), en conservant exactement l'animation CSS existante (`.path-star` / `.route-wrap.in`, délai `4.6s`, `prefers-reduced-motion`).
+- Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001, le frontend utilisateur 5173 et le frontend admin 5174, les deux proxifiant `/api` et `/media` vers 8001.
 
 ## Validation
 
@@ -47,14 +48,16 @@
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
-- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 9 tests réussis) et `npm run build` validés après la refonte complète.
+- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 10 tests réussis) et `npm run build` validés après la mise à jour de l’identité créateur et des témoignages.
+- Identité créateur mise à jour : `Amoumoune LN` avec avatar optimisé (`public/placeholders/Amoumoune-ln-avatar.webp`, 256×256, 13,5 Ko, source originale `Amoumoune-ln.png` conservée), sans libellé d’abonnés ni badge de vérification.
+- Carrousel de témoignages converti en cartes HTML natives (5 avis francophones réalistes sans mention « Aperçu provisoire ») ; les anciens SVG `testimonial-1.svg` à `testimonial-4.svg` ont été supprimés.
 - Captures desktop (1280 px) et mobile (390 px) vérifiées avec Playwright et rangées dans `docs/screenshots/`.
 
 ## Page de vente : écarts restants
 
 - La page est alignée sur `plusjamaisperdu.fr` (colonne 500 px sur desktop, titre 34 px, surlignages bleus `#0050c8`, parcours animé sur grille 30 px, cartes à ombre douce et étiquettes inclinées, carte prix sombre, compteur conditionnel, carrousel adaptatif, bloc message fort, FAQ et pied de page) et intègre la barre collante mobile de `docs/reference/landing-reference.html` entre le hero et `#prix`.
-- Le contenu marketing reste provisoire dans `src/content/landing.ts` : nom et avatar du créateur, nombre d'abonnés, valeurs FCFA, bonus, FAQ, textes, garantie et chemins des témoignages.
-- Les visuels de témoignages sont des SVG neutres marqués « Aperçu provisoire » ; ils doivent être remplacés par les captures ou vidéos fournies par l'admin.
+- Le contenu marketing reste provisoire dans `src/content/landing.ts` : valeurs FCFA, bonus, FAQ, textes et garantie ; l’identité créateur (`Amoumoune LN`) et son avatar sont renseignés.
+- Le carrousel de témoignages affiche 5 cartes texte réalistes sans « Aperçu provisoire » et reste compatible avec des témoignages image/vidéo si fournis ultérieurement.
 - Le prix affiché (`15 000 FCFA`) utilise une taille dédiée `.is-long` lorsque la chaîne dépasse 6 caractères afin d'éviter le débordement horizontal visible sur la maquette statique en 390 px.
 - Un lien discret « Laisser un avis » sous le carrousel et la liste `.rv` n'apparaissent que si `show_reviews_count` ou des avis approuvés existent via l'API.
 - `public/sitemap.xml` et `public/robots.txt` utilisent le domaine provisoire `https://example.com` à remplacer par le domaine de production.

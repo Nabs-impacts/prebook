@@ -14,7 +14,7 @@ export interface LandingCreator {
   name: string;
   avatarUrl: string;
   verified: boolean;
-  followersLabel: string;
+  followersLabel?: string;
 }
 
 export interface LandingProduct {
@@ -82,11 +82,18 @@ export interface LandingCheckout {
 }
 
 export interface LandingTestimonial {
-  src: string;
+  src?: string;
   alt: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   videoUrl?: string;
+  author?: string;
+  location?: string;
+  initials?: string;
+  avatarColor?: string;
+  rating?: number;
+  date?: string;
+  paragraphs?: string[];
 }
 
 export interface LandingSocialProof {
@@ -155,10 +162,9 @@ export interface LandingContent {
 export const provisionalLandingContent: LandingContent = {
   status: "provisional",
   creator: {
-    name: "Nom du créateur",
-    avatarUrl: "/placeholders/avatar.svg",
-    verified: true,
-    followersLabel: "100K followers",
+    name: "Amoumoune LN",
+    avatarUrl: "/placeholders/Amoumoune-ln-avatar.webp",
+    verified: false,
   },
   product: {
     name: "PLUS JAMAIS PERDU",
@@ -270,28 +276,69 @@ export const provisionalLandingContent: LandingContent = {
     dotLabelTemplate: "Aller au témoignage {index}",
     testimonials: [
       {
-        src: "/placeholders/testimonial-1.svg",
-        alt: "Retour de client",
-        width: 720,
-        height: 960,
+        alt: "Avis de Mohamed Ali",
+        author: "Mohamed Ali",
+        location: "Niamey",
+        initials: "MA",
+        avatarColor: "#0f172a",
+        rating: 5,
+        date: "17 déc. 2026",
+        paragraphs: [
+          "Franchement au début j’hésitais à payer pour un guide en ligne, je pensais tomber sur un vieux PDF copié-collé. Au final je l’ai fini le même soir.",
+          "Juste Banger le meilleur truc que j'ai lu de ma vie Big up",
+        ],
       },
       {
-        src: "/placeholders/testimonial-2.svg",
-        alt: "Retour de client",
-        width: 720,
-        height: 960,
+        alt: "Avis d’Aboubacar Kimba",
+        author: "Aboubacar Kimba",
+        location: "Niamey",
+        initials: "AK",
+        avatarColor: "#0050c8",
+        rating: 4,
+        date: "12 déc. 2026",
+        paragraphs: [
+          "Ebook de Malade GG Amoumoune",
+          "Je mets 4 étoiles juste parce que t'es un tocard haha",
+        ],
       },
       {
-        src: "/placeholders/testimonial-3.svg",
-        alt: "Retour de client",
-        width: 720,
-        height: 960,
+        alt: "Avis d’Abdoul Razak",
+        author: "Abdoul Razak",
+        location: "Niamey",
+        initials: "AR",
+        avatarColor: "#166534",
+        rating: 5,
+        date: "4 déc. 2026",
+        paragraphs: [
+          "Je suis pas trop du genre à lire des ebooks de dev perso, normalement je décroche au bout de 10 pages. Là c’est passé tout seul parce que ça va droit au but.",
+          "Ca passe tout seul sans avoir à me forcer bon travail.",
+        ],
       },
       {
-        src: "/placeholders/testimonial-4.svg",
-        alt: "Retour de client",
-        width: 720,
-        height: 960,
+        alt: "Avis Anonyme",
+        author: "Anonyme",
+        location: "Sydney,Etats-Unis",
+        initials: "AN",
+        avatarColor: "#7c2d12",
+        rating: 5,
+        date: "26 nov. 2026",
+        paragraphs: [
+          "J’ai acheté parce que je savais plus quelle direction donner a ma vie. Le guide m’a pas donné une réponse toute faite hein, mais il m’a aidé à poser les vraies questions sur papier.",
+          "Aujourd’hui tout n'est pas parfait mais ca va deja mieux merci Ammoumoune",
+        ],
+      },
+      {
+        alt: "Avis Anonyme.",
+        author: "Anonyme",
+        location: "Niamey",
+        initials: "AN",
+        avatarColor: "#4c1d95",
+        rating: 4,
+        date: "18 nov. 2026",
+        paragraphs: [
+          "J’ai failli regretter le premier jour parce que je le trouvais rapide à lire. Puis j’ai refait les exos sérieusement avec un carnet le dimanche d’après.",
+          "Là j’ai compris pourquoi c’est pas long pour rien. Utile quand tu tournes en rond et que tout le monde autour te donne 10 avis différents.",
+        ],
       },
     ],
   },

@@ -7,7 +7,7 @@ interface LegalPageProps {
 }
 
 export function LegalPage({ page }: LegalPageProps) {
-  usePageTitle(`${page.title} — Prebook`, page.paragraphs[0]);
+  usePageTitle(`${page.title} — ebook`, page.paragraphs[0]);
 
   return (
     <section className="card">

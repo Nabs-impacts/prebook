@@ -45,8 +45,8 @@ export function SalesHeader({
             className="creator-avatar"
             src={creator.avatarUrl}
             alt={`Avatar de ${creator.name}`}
-            width={30}
-            height={30}
+            width={36}
+            height={36}
             loading="eager"
           />
           <div className="creator-meta">
@@ -54,7 +54,9 @@ export function SalesHeader({
               <span className="creator-name">{creator.name}</span>
               {creator.verified ? <VerifiedBadge /> : null}
             </p>
-            <p className="creator-followers">{creator.followersLabel}</p>
+            {creator.followersLabel ? (
+              <p className="creator-followers">{creator.followersLabel}</p>
+            ) : null}
           </div>
         </a>
         <a href={ctaHref} className="header-cta">

@@ -122,7 +122,7 @@ export function CheckoutDialog({
       );
       idempotencyRef.current = null;
       sessionStorage.setItem(
-        `prebook_order_${created.public_id}`,
+        `ebook_order_${created.public_id}`,
         JSON.stringify({ email: trimmedEmail, ebookTitle: ebook.title }),
       );
       if (created.payment_url) {

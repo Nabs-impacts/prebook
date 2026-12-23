@@ -53,4 +53,11 @@ describe("TestimonialCarousel", () => {
     }
     expect(next).toBeDisabled();
   });
+
+  it("affiche les témoignages texte sans mention d'aperçu provisoire", () => {
+    renderCarousel();
+
+    expect(screen.getByText("Mohamed Ali")).toBeInTheDocument();
+    expect(screen.queryByText(/aperçu provisoire/i)).toBeNull();
+  });
 });

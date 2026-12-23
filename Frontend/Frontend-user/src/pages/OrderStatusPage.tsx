@@ -53,7 +53,7 @@ export function OrderStatusPage() {
       return routeState.buyerEmail;
     }
     if (publicId) {
-      const saved = sessionStorage.getItem(`prebook_order_${publicId}`);
+      const saved = sessionStorage.getItem(`ebook_order_${publicId}`);
       if (saved) {
         try {
           const parsed = JSON.parse(saved) as { email?: string };
