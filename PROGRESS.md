@@ -19,7 +19,7 @@
 
 ## État actuel
 
-- Backend complet : authentification, réglages, catalogue, avis, vidéos, commandes, iPay, réconciliation, tatouage, téléchargement, statistiques et administration.
+- Backend complet : authentification, réglages, catalogue, avis, vidéos, commandes, Money Fusion par défaut avec iPay conservé, réconciliation, tatouage, téléchargement, statistiques et administration.
 - Deux frontends React/Vite opérationnels avec build Docker et proxy API.
 - Docker Compose orchestre PostgreSQL, Redis, migrations, API, worker et frontends.
 - Une passe de réorganisation est en cours : audit, hygiène Git, documentation, smoke test et contrôles finaux.
@@ -30,7 +30,7 @@
 ## Décisions récentes
 
 - Architecture router vers service vers repository, strictement async et typée.
-- iPay Money par lien hébergé avec webhook signé, transitions idempotentes et remboursements.
+- Money Fusion par défaut pour les paiements hébergés, avec téléphone obligatoire non stocké, webhook à secret de chemin revérifié, TTL et réconciliation ; iPay Money conservé en option avec webhook signé et remboursements manuels.
 - PDF tatoué et chiffré par acheteur, jetons de téléchargement hashés et révocables.
 - Cache Redis versionné pour le catalogue et les réglages, sans N+1.
 - Frontends séparés : public sur `5173`, admin sur `5174`.
@@ -44,7 +44,7 @@
 
 ## Validation
 
-- Backend : `pytest` (151 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app tests`, `pip-audit` sans vulnérabilité connue.
+- Backend : `pytest` (157 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app tests`, `pip-audit` sans vulnérabilité connue.
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
@@ -65,7 +65,7 @@
 
 ## Prochaine étape
 
-Terminer le smoke test de bout en bout, rejouer le scénario de charge commande avec iPay joignable ou le provider fake, puis clore l'étape 10.
+Tester Money Fusion en sandbox avec un vrai compte marchand (mode test, IP fixe éventuelle, webhook public HTTPS), puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable ou le provider fake avant de clore l'étape 10.
 
 ## Durcissement production
 

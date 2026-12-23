@@ -161,13 +161,15 @@ def get_order_service(
         task_queue,
         admin_repository,
         payment_state_repository,
-        provider_code="ipay_money",
+        provider_code=settings.PAYMENT_PROVIDER,
         rate_limit_attempts=settings.ORDER_RATE_LIMIT_ATTEMPTS,
         rate_limit_window_seconds=settings.ORDER_RATE_LIMIT_WINDOW_SECONDS,
         reconciliation_max_age_minutes=settings.ORDER_RECONCILIATION_MAX_AGE_MINUTES,
         reconciliation_interval_minutes=settings.ORDER_RECONCILIATION_INTERVAL_MINUTES,
         reconciliation_max_interval_minutes=settings.ORDER_RECONCILIATION_MAX_INTERVAL_MINUTES,
         task_batch_size=settings.ORDER_TASK_BATCH_SIZE,
+        webhook_rate_limit_attempts=settings.MONEYFUSION_WEBHOOK_RATE_LIMIT_ATTEMPTS,
+        webhook_rate_limit_window_seconds=settings.MONEYFUSION_WEBHOOK_RATE_LIMIT_WINDOW_SECONDS,
     )
 
 

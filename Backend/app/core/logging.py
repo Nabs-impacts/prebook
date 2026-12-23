@@ -32,6 +32,10 @@ SENSITIVE_KEYS = {
     "transaction_reference",
     "email",
     "buyer_email",
+    "phone",
+    "buyer_phone",
+    "numerosend",
+    "msisdn",
 }
 
 

@@ -25,6 +25,9 @@ def production_settings(**overrides: Any) -> Settings:
         "CORS_ORIGINS": ["https://prebook.example"],
         "FRONTEND_BASE_URL": "https://prebook.example",
         "PAYMENT_FAKE_ENABLED": False,
+        "MONEYFUSION_API_URL": "https://moneyfusion.example/api",
+        "MONEYFUSION_WEBHOOK_PATH_SECRET": "webhook-secret",
+        "API_PUBLIC_BASE_URL": "https://api.prebook.example",
         "IPAY_SECRET_KEY": "ipay-secret",
         "IPAY_WEBHOOK_SECRET": "ipay-webhook",
         "SMTP_HOST": "smtp.example.com",
@@ -60,7 +63,9 @@ def test_production_rejects_wildcard_cors() -> None:
 
 def test_production_rejects_missing_payment_secret() -> None:
     with pytest.raises(ValidationError):
-        production_settings(IPAY_SECRET_KEY=None)
+        production_settings(MONEYFUSION_API_URL=None)
+    with pytest.raises(ValidationError):
+        production_settings(PAYMENT_PROVIDER="ipay_money", IPAY_SECRET_KEY=None)
 
 
 def test_production_rejects_missing_smtp_secret() -> None:

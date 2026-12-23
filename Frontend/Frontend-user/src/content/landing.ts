@@ -73,9 +73,12 @@ export interface LandingCheckout {
   namePlaceholder: string;
   emailLabel: string;
   emailPlaceholder: string;
+  phoneLabel: string;
+  phonePlaceholder: string;
   submitTemplate: string;
   submittingLabel: string;
   validationError: string;
+  phoneValidationError: string;
   genericError: string;
   closeLabel: string;
   secureNote: string;
@@ -253,14 +256,18 @@ export const provisionalLandingContent: LandingContent = {
   checkout: {
     title: "Reçois ton accès",
     description:
-      "Renseigne ton nom et ton email pour recevoir ton guide personnalisé juste après le paiement.",
+      "Renseigne ton nom, ton email et ton numéro de téléphone pour recevoir ton guide personnalisé juste après le paiement.",
     nameLabel: "Nom complet",
     namePlaceholder: "Ton nom",
     emailLabel: "Adresse email",
     emailPlaceholder: "toi@exemple.com",
+    phoneLabel: "Numéro de téléphone",
+    phonePlaceholder: "+227 90 12 34 56",
     submitTemplate: "Payer {price}",
     submittingLabel: "Redirection en cours...",
-    validationError: "Veuillez renseigner votre nom et votre email.",
+    validationError: "Veuillez renseigner votre nom, votre email et votre téléphone.",
+    phoneValidationError:
+      "Numéro de téléphone invalide : format attendu +227 suivi de 8 chiffres.",
     genericError: "Impossible de créer la commande pour le moment.",
     closeLabel: "Fermer",
     secureNote:

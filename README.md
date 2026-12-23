@@ -28,7 +28,7 @@ prebook/
 - `Backend/` : API FastAPI, worker ARQ, migrations Alembic, tests.
 - `Frontend/Frontend-user/` : site public React/Vite, port `5173`.
 - `Frontend/Frontend-admin/` : back-office React/Vite, port `5174`.
-- `docs/` : documentation iPay, décisions techniques, audit et smoke test.
+- `docs/` : documentation Money Fusion et iPay, décisions techniques, audit et smoke test.
 
 Le flux applicatif est router vers service vers repository. Les routers valident et sérialisent, les services portent la logique métier, les repositories accèdent à la base.
 
@@ -38,7 +38,7 @@ Le flux applicatif est router vers service vers repository. Les routers valident
 - SQLAlchemy 2.0 async, Alembic, PostgreSQL 16
 - Redis, ARQ
 - ReportLab, pypdf, pikepdf pour le tatouage et le chiffrement des PDF
-- iPay Money pour les liens de paiement hébergés
+- Money Fusion pour les paiements hébergés (iPay Money conservé en option)
 - Cloudflare R2 / Stream pour le stockage et la vidéo
 - React 19, TypeScript, Vite 6, React Router 7
 - Docker Compose, uv, ruff, mypy, pytest, pre-commit
@@ -57,7 +57,7 @@ cd Backend
 uv sync --python 3.12
 ```
 
-Renseigner au minimum `SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `IPAY_SECRET_KEY` et `IPAY_WEBHOOK_SECRET` dans `.env`. Les identifiants iPay réels ne doivent jamais être commités.
+Renseigner au minimum `SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `MONEYFUSION_API_URL` et `MONEYFUSION_WEBHOOK_PATH_SECRET` dans `.env`. Les identifiants Money Fusion et iPay réels ne doivent jamais être commités.
 
 ## Lancement complet avec Docker
 
@@ -196,8 +196,8 @@ La CI GitHub Actions exécute lint, types, tests, audit de dépendances, migrati
 ## Paiements et livraison
 
 - Les commandes sont créées sans compte via `POST /api/v1/orders` avec `Idempotency-Key`.
-- Le lien de paiement hébergé iPay est renvoyé dans `payment_url`.
-- Le webhook `POST /api/v1/webhooks/payments/{provider}` vérifie `Secret-Hash`, répond `204` puis traite la notification en tâche de fond.
+- Le lien de paiement hébergé Money Fusion est renvoyé dans `payment_url` ; iPay reste sélectionnable via `PAYMENT_PROVIDER`.
+- Le webhook Money Fusion `POST /api/v1/webhooks/payments/moneyfusion/{secret}` répond `200` après vérification du secret de chemin et revérifie le statut en tâche de fond. Le webhook iPay `POST /api/v1/webhooks/payments/ipay_money` conserve `Secret-Hash` et répond `204`.
 - Une commande payée déclenche le tatouage du PDF par acheteur, puis l'envoi d'un lien de téléchargement signé.
 - Le fournisseur `fake` sert au développement et aux tests ; il est interdit en production.
 - Les remboursements révoquent les jetons de téléchargement.
@@ -210,7 +210,7 @@ Toutes les variables sont documentées dans `.env.example`. Les principales fami
 - PostgreSQL, Redis et limites de taux ;
 - authentification et super administrateur ;
 - stockage local, R2 et Cloudflare Stream ;
-- commandes, paiements iPay et réconciliation ;
+- commandes, paiements Money Fusion/iPay et réconciliation ;
 - téléchargements, tatouage et email SMTP ;
 - statistiques et rétention ;
 - frontends (`VITE_API_BASE_URL`).
@@ -224,4 +224,5 @@ Toutes les variables sont documentées dans `.env.example`. Les principales fami
 - `docs/LOAD-TEST.md` : scénarios et résultats des tests de charge.
 - `docs/CHANGES-AGY.md` : audit des changements de l'agent.
 - `docs/SMOKE-TEST.md` : smoke test complet.
+- `docs/MONEYFUSION.md` : intégration Money Fusion.
 - `docs/ipay-money-api.md` : référence iPay Money.

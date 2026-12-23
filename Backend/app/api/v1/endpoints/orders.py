@@ -43,6 +43,17 @@ async def get_order_status(
     return await service.get_public_status(public_id)
 
 
+@webhooks_router.post("/moneyfusion/{secret}", status_code=status.HTTP_200_OK)
+async def moneyfusion_webhook(
+    secret: str,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    service: OrderServiceDep,
+) -> Response:
+    await service.handle_moneyfusion_webhook(secret, request, background_tasks)
+    return Response(status_code=status.HTTP_200_OK)
+
+
 @webhooks_router.post("/{provider}", status_code=status.HTTP_204_NO_CONTENT)
 async def payment_webhook(
     provider: str,

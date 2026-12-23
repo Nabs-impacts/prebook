@@ -15,6 +15,7 @@ from app.core.errors import (
     NotFoundError,
     TooManyRequestsError,
 )
+from app.core.request import client_ip
 from app.core.text import mask_email
 from app.models.enums import AdminAuditAction, OrderStatus
 from app.models.order import Order
@@ -99,6 +100,8 @@ class OrderService:
         reconciliation_interval_minutes: int,
         reconciliation_max_interval_minutes: int,
         task_batch_size: int,
+        webhook_rate_limit_attempts: int = 600,
+        webhook_rate_limit_window_seconds: int = 60,
     ) -> None:
         self._order_repository = order_repository
         self._ebook_repository = ebook_repository
@@ -116,6 +119,8 @@ class OrderService:
         self._reconciliation_interval_minutes = reconciliation_interval_minutes
         self._reconciliation_max_interval_minutes = reconciliation_max_interval_minutes
         self._task_batch_size = task_batch_size
+        self._webhook_rate_limit_attempts = webhook_rate_limit_attempts
+        self._webhook_rate_limit_window_seconds = webhook_rate_limit_window_seconds
 
     async def create_order(
         self,
@@ -181,7 +186,10 @@ class OrderService:
         )
 
         try:
-            initiation = await provider.create_payment(created)
+            initiation = await provider.create_payment(
+                created,
+                buyer_phone=data.buyer_phone,
+            )
         except Exception:
             created.status = OrderStatus.FAILED
             created.payment_failure_reason = "payment_creation_failed"
@@ -210,7 +218,11 @@ class OrderService:
             and order.payment_expires_at is not None
             and order.payment_expires_at <= datetime.now(UTC)
         ):
-            await self._refresh_expired_link(order)
+            provider = self._payment_registry.get(order.provider)
+            if provider is not None and provider.expires_order_at_ttl:
+                await self._reconcile_order(order, final=True)
+            else:
+                await self._refresh_expired_link(order)
         return self._status_response(order)
 
     async def handle_webhook(
@@ -219,6 +231,8 @@ class OrderService:
         request: Request,
         background_tasks: BackgroundTasks,
     ) -> None:
+        if provider_code == "moneyfusion":
+            raise NotFoundError("Webhook introuvable.")
         provider = self._payment_registry.require(provider_code)
         if not await provider.verify_webhook(request):
             logger.warning(
@@ -235,6 +249,115 @@ class OrderService:
             )
             raise BadRequestError("Payload de webhook invalide.")
         background_tasks.add_task(self.process_webhook_event, provider, event)
+
+    async def handle_moneyfusion_webhook(
+        self,
+        secret: str,
+        request: Request,
+        background_tasks: BackgroundTasks,
+    ) -> None:
+        provider = self._payment_registry.get("moneyfusion")
+        if provider is None or not provider.verify_webhook_path_secret(secret):
+            logger.warning(
+                "payment_webhook_rejected",
+                extra={
+                    "extra_fields": {
+                        "provider": "moneyfusion",
+                        "reason": "path_secret",
+                    }
+                },
+            )
+            raise NotFoundError("Webhook introuvable.")
+        attempts = await self._rate_limit_repository.hit_webhook(
+            client_ip(request),
+            self._webhook_rate_limit_window_seconds,
+        )
+        if attempts > self._webhook_rate_limit_attempts:
+            raise TooManyRequestsError()
+        payload = await self._parse_webhook_body(request)
+        event = provider.parse_webhook(payload)
+        if event is None:
+            raise BadRequestError("Payload de webhook invalide.")
+        background_tasks.add_task(
+            self.process_moneyfusion_webhook,
+            provider,
+            event.order_reference,
+        )
+
+    async def process_moneyfusion_webhook(
+        self,
+        provider: PaymentProvider,
+        token: str,
+    ) -> None:
+        order = await self._order_repository.get_by_provider_reference(
+            provider.code,
+            token,
+            for_update=True,
+        )
+        if order is None:
+            logger.info(
+                "payment_webhook_unknown_reference",
+                extra={"extra_fields": {"provider": provider.code}},
+            )
+            return
+        if order.status in (OrderStatus.PAID, OrderStatus.REFUNDED):
+            return
+        try:
+            status = await provider.get_status(token)
+        except Exception:
+            logger.warning(
+                "payment_webhook_verification_failed",
+                extra={
+                    "extra_fields": {
+                        "provider": provider.code,
+                        "order_id": str(order.id),
+                    }
+                },
+            )
+            return
+        claimed = await self._payment_state_repository.claim_webhook_event(
+            token,
+            status.status.value,
+        )
+        if not claimed:
+            return
+        if status.status is ProviderPaymentStatus.SUCCEEDED:
+            await self._handle_verified_success(order, status)
+            return
+        if status.status is ProviderPaymentStatus.REFUNDED:
+            if OrderStatus.REFUNDED in ALLOWED_TRANSITIONS[order.status]:
+                await self._apply_status(order, OrderStatus.REFUNDED)
+            return
+        if status.status is ProviderPaymentStatus.FAILED:
+            if order.status in (
+                OrderStatus.PENDING,
+                OrderStatus.EXPIRED,
+                OrderStatus.MANUAL_REVIEW,
+            ):
+                self._record_payment_details(
+                    order,
+                    status.net_amount,
+                    status.payment_method,
+                )
+                order.payment_failure_reason = status.failure_reason
+                await self._order_repository.commit()
+                logger.info(
+                    "payment_failed_attempt",
+                    extra={"extra_fields": {"order_id": str(order.id)}},
+                )
+            if (
+                order.payment_expires_at is not None
+                and order.payment_expires_at <= datetime.now(UTC)
+                and OrderStatus.FAILED in ALLOWED_TRANSITIONS[order.status]
+            ):
+                await self._apply_status(order, OrderStatus.FAILED)
+            return
+        if (
+            order.payment_expires_at is not None
+            and order.payment_expires_at <= datetime.now(UTC)
+            and OrderStatus.FAILED in ALLOWED_TRANSITIONS[order.status]
+        ):
+            await self._apply_status(order, OrderStatus.FAILED)
 
     async def process_webhook_event(
         self,
@@ -321,7 +444,15 @@ class OrderService:
         order = await self._order_repository.get_by_id(order_id, for_update=True)
         if order is None:
             raise NotFoundError("Commande introuvable.")
-        await self._reconcile_order(order, final=order.status is OrderStatus.EXPIRED)
+        provider = self._payment_registry.get(order.provider)
+        final = order.status is OrderStatus.EXPIRED or (
+            order.status is OrderStatus.PENDING
+            and provider is not None
+            and provider.expires_order_at_ttl
+            and order.payment_expires_at is not None
+            and order.payment_expires_at <= datetime.now(UTC)
+        )
+        await self._reconcile_order(order, final=final)
         await self._admin_repository.add_audit_log(
             actor_id,
             AdminAuditAction.ORDER_RECHECKED,
@@ -356,7 +487,14 @@ class OrderService:
             if not due:
                 continue
             await self._payment_state_repository.record_reconciliation(order.id, now)
-            if await self._reconcile_order(order, final=False):
+            provider = self._payment_registry.get(order.provider)
+            final = (
+                provider is not None
+                and provider.expires_order_at_ttl
+                and order.payment_expires_at is not None
+                and order.payment_expires_at <= now
+            )
+            if await self._reconcile_order(order, final=final):
                 changed += 1
         for order in expired:
             if await self._reconcile_order(order, final=True):
@@ -387,6 +525,9 @@ class OrderService:
                     return
                 if not status.expired and status.status is not ProviderPaymentStatus.CANCELLED:
                     return
+        if provider.expires_order_at_ttl:
+            await self._reconcile_order(order, final=True)
+            return
         try:
             initiation = await provider.create_payment(order)
         except Exception:
@@ -563,6 +704,8 @@ class OrderService:
         except NotFoundError:
             if final:
                 return await self._apply_status(order, OrderStatus.FAILED)
+            if provider.expires_order_at_ttl:
+                return False
             return await self._apply_status(order, OrderStatus.EXPIRED)
         except Exception:
             logger.warning(

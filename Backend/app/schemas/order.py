@@ -1,9 +1,27 @@
+import re
 from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.enums import OrderStatus
+
+PHONE_SEPARATORS_PATTERN = re.compile(r"[\s.\-()]+")
+
+
+def normalize_niger_phone(value: str) -> str:
+    compact = PHONE_SEPARATORS_PATTERN.sub("", value.strip())
+    if compact.startswith("+227"):
+        digits = compact[4:]
+    elif compact.startswith("00227"):
+        digits = compact[5:]
+    elif compact.startswith("227") and len(compact) == 11:
+        digits = compact[3:]
+    else:
+        digits = compact
+    if not digits.isdigit() or len(digits) != 8:
+        raise ValueError("Numéro de téléphone invalide : format attendu +227 suivi de 8 chiffres.")
+    return f"+227{digits}"
 
 
 class OrderCreate(BaseModel):
@@ -12,12 +30,18 @@ class OrderCreate(BaseModel):
     ebook_slug: str = Field(min_length=1, max_length=255)
     buyer_name: str = Field(min_length=1, max_length=255)
     buyer_email: EmailStr
+    buyer_phone: str = Field(min_length=8, max_length=24)
     payment_method: str | None = Field(default=None, max_length=50)
 
     @field_validator("ebook_slug", "buyer_name")
     @classmethod
     def strip_text(cls, value: str) -> str:
         return value.strip()
+
+    @field_validator("buyer_phone")
+    @classmethod
+    def validate_phone(cls, value: str) -> str:
+        return normalize_niger_phone(value)
 
 
 class OrderCreateResponse(BaseModel):

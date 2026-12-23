@@ -95,6 +95,7 @@ export interface OrderCreate {
   ebook_slug: string;
   buyer_name: string;
   buyer_email: string;
+  buyer_phone: string;
   payment_method?: string | null;
 }
 

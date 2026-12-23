@@ -20,9 +20,13 @@ Créer `.env.prod` à la racine du dépôt. Ne jamais committer ce fichier.
 | `SECRET_KEY` | oui | Clé aléatoire de 32 caractères minimum, non réutilisée |
 | `CORS_ORIGINS` | oui | Origines HTTPS explicites séparées par des virgules |
 | `FRONTEND_BASE_URL` | oui | URL HTTPS du frontend |
-| `IPAY_SECRET_KEY` | oui | Clé iPay Money |
-| `IPAY_WEBHOOK_SECRET` | oui | Secret statique `Secret-Hash` |
-| `IPAY_ENVIRONMENT` | oui | `live` en production |
+| `PAYMENT_PROVIDER` | oui | `moneyfusion` par défaut ou `ipay_money` |
+| `MONEYFUSION_API_URL` | si Money Fusion | URL secrète HTTPS de création Money Fusion |
+| `MONEYFUSION_WEBHOOK_PATH_SECRET` | si Money Fusion | Secret de chemin du webhook Money Fusion |
+| `API_PUBLIC_BASE_URL` | si Money Fusion | URL HTTPS publique de l'API pour le webhook |
+| `IPAY_SECRET_KEY` | si iPay | Clé iPay Money |
+| `IPAY_WEBHOOK_SECRET` | si iPay | Secret statique `Secret-Hash` |
+| `IPAY_ENVIRONMENT` | si iPay | `live` en production |
 | `SMTP_HOST` | oui | Serveur SMTP |
 | `SMTP_USERNAME` | oui | Identifiant SMTP |
 | `SMTP_PASSWORD` | oui | Mot de passe SMTP |
@@ -42,7 +46,7 @@ Créer `.env.prod` à la racine du dépôt. Ne jamais committer ce fichier.
 
 L'application refuse de démarrer en production si `SECRET_KEY` est faible ou par défaut, si
 `DEBUG` est actif, si `CORS_ORIGINS` contient `*`, si les paiements factices sont actifs, ou si
-un secret iPay, SMTP ou R2 requis manque. La documentation OpenAPI est désactivée en production.
+un secret Money Fusion, iPay, SMTP ou R2 requis manque. La documentation OpenAPI est désactivée en production.
 
 ## Premier déploiement
 

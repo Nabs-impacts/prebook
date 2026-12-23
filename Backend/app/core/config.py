@@ -21,8 +21,6 @@ WEAK_SECRET_KEYS = {
     "your-secret-key-with-at-least-32-characters",
 }
 PRODUCTION_REQUIRED_FIELDS = (
-    "IPAY_SECRET_KEY",
-    "IPAY_WEBHOOK_SECRET",
     "SMTP_HOST",
     "SMTP_USERNAME",
     "SMTP_PASSWORD",
@@ -102,9 +100,17 @@ class Settings(BaseSettings):
     ORDER_RECONCILIATION_INTERVAL_MINUTES: int = Field(default=2, ge=1)
     ORDER_RECONCILIATION_MAX_INTERVAL_MINUTES: int = Field(default=30, ge=1)
     ORDER_TASK_BATCH_SIZE: int = Field(default=100, ge=1)
+    PAYMENT_PROVIDER: Literal["moneyfusion", "ipay_money", "fake"] = "moneyfusion"
     PAYMENT_FAKE_ENABLED: bool = True
     PAYMENT_FAKE_WEBHOOK_SECRET: str = "fake-webhook-secret"
+    MONEYFUSION_API_URL: str | None = None
+    MONEYFUSION_STATUS_BASE_URL: str = "https://pay.moneyfusion.net"
+    MONEYFUSION_WEBHOOK_PATH_SECRET: str | None = None
+    MONEYFUSION_WEBHOOK_RATE_LIMIT_ATTEMPTS: int = Field(default=600, ge=1)
+    MONEYFUSION_WEBHOOK_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
+    MONEYFUSION_ORDER_TTL_MINUTES: int = Field(default=30, ge=1)
     FRONTEND_BASE_URL: str = "https://prebook.example"
+    API_PUBLIC_BASE_URL: str = "http://localhost:8000"
     DOWNLOAD_URL_BASE: str | None = None
     DOWNLOAD_TOKEN_TTL_DAYS: int = Field(default=7, ge=1)
     DOWNLOAD_MAX_DOWNLOADS: int = Field(default=5, ge=1)
@@ -199,9 +205,28 @@ class Settings(BaseSettings):
             raise ValueError("CORS_ORIGINS doit lister au moins une origine en production.")
         if self.PAYMENT_FAKE_ENABLED:
             raise ValueError("PAYMENT_FAKE_ENABLED doit être désactivé en production.")
+        if self.PAYMENT_PROVIDER == "fake":
+            raise ValueError("PAYMENT_PROVIDER=fake est interdit en production.")
         if not self.FRONTEND_BASE_URL.startswith("https://"):
             raise ValueError("FRONTEND_BASE_URL doit utiliser HTTPS en production.")
         missing = [name for name in PRODUCTION_REQUIRED_FIELDS if not getattr(self, name)]
+        if self.PAYMENT_PROVIDER == "moneyfusion":
+            if not self.MONEYFUSION_API_URL:
+                missing.append("MONEYFUSION_API_URL")
+            elif not self.MONEYFUSION_API_URL.startswith("https://"):
+                raise ValueError("MONEYFUSION_API_URL doit utiliser HTTPS en production.")
+            if not self.MONEYFUSION_WEBHOOK_PATH_SECRET:
+                missing.append("MONEYFUSION_WEBHOOK_PATH_SECRET")
+            if not self.MONEYFUSION_STATUS_BASE_URL.startswith("https://"):
+                raise ValueError("MONEYFUSION_STATUS_BASE_URL doit utiliser HTTPS en production.")
+            if not self.API_PUBLIC_BASE_URL.startswith("https://"):
+                raise ValueError("API_PUBLIC_BASE_URL doit utiliser HTTPS en production.")
+        elif self.PAYMENT_PROVIDER == "ipay_money":
+            missing.extend(
+                name
+                for name in ("IPAY_SECRET_KEY", "IPAY_WEBHOOK_SECRET")
+                if not getattr(self, name)
+            )
         if self.STORAGE_BACKEND == "r2":
             missing.extend(name for name in R2_REQUIRED_FIELDS if not getattr(self, name))
         if missing:

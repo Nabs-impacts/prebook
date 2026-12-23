@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ExceptionHandler
 
 from app.core.logging import request_id_ctx
+from app.core.text import mask_sensitive_path
 
 logger = logging.getLogger("prebook.errors")
 
@@ -145,7 +146,12 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
 async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.exception(
         "unhandled_exception",
-        extra={"extra_fields": {"path": request.url.path, "method": request.method}},
+        extra={
+            "extra_fields": {
+                "path": mask_sensitive_path(request.url.path),
+                "method": request.method,
+            }
+        },
     )
     return JSONResponse(
         status_code=500,

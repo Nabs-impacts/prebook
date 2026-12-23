@@ -5,6 +5,11 @@ TAG_PATTERN = re.compile(r"<[^>]*>")
 CONTROL_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 MULTI_NEWLINE_PATTERN = re.compile(r"\n{3,}")
 MULTI_SPACE_PATTERN = re.compile(r"[ \t]{2,}")
+WEBHOOK_SECRET_PATH_PATTERN = re.compile(r"(/webhooks/payments/moneyfusion/)[^/?#\s]+")
+
+
+def mask_sensitive_path(path: str) -> str:
+    return WEBHOOK_SECRET_PATH_PATTERN.sub(r"\1[redacted]", path)
 
 
 def mask_email(email: str) -> str:

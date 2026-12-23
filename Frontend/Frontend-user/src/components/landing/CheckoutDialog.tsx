@@ -37,6 +37,7 @@ export function CheckoutDialog({
 
   const [buyerName, setBuyerName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerPhone, setBuyerPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,12 +101,26 @@ export function CheckoutDialog({
 
     const trimmedName = buyerName.trim();
     const trimmedEmail = buyerEmail.trim();
-    if (!trimmedName || !trimmedEmail) {
+    const trimmedPhone = buyerPhone.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
       setError(content.validationError);
       return;
     }
+    const compactPhone = trimmedPhone.replace(/[\s.\-()]+/g, "");
+    let phoneDigits = compactPhone;
+    if (compactPhone.startsWith("+227")) {
+      phoneDigits = compactPhone.slice(4);
+    } else if (compactPhone.startsWith("00227")) {
+      phoneDigits = compactPhone.slice(5);
+    } else if (compactPhone.startsWith("227") && compactPhone.length === 11) {
+      phoneDigits = compactPhone.slice(3);
+    }
+    if (!/^\d{8}$/.test(phoneDigits)) {
+      setError(content.phoneValidationError);
+      return;
+    }
 
-    const signature = `${ebook.slug}|${trimmedName}|${trimmedEmail.toLowerCase()}`;
+    const signature = `${ebook.slug}|${trimmedName}|${trimmedEmail.toLowerCase()}|${trimmedPhone}`;
     if (!idempotencyRef.current || idempotencyRef.current.signature !== signature) {
       idempotencyRef.current = { signature, key: crypto.randomUUID() };
     }
@@ -117,6 +132,7 @@ export function CheckoutDialog({
           ebook_slug: ebook.slug,
           buyer_name: trimmedName,
           buyer_email: trimmedEmail,
+          buyer_phone: trimmedPhone,
         },
         idempotencyRef.current.key,
       );
@@ -216,6 +232,21 @@ export function CheckoutDialog({
               value={buyerEmail}
               onChange={(event) => setBuyerEmail(event.target.value)}
               placeholder={content.emailPlaceholder}
+            />
+          </div>
+
+          <div className="checkout-field">
+            <label htmlFor="checkout-phone">{content.phoneLabel}</label>
+            <input
+              id="checkout-phone"
+              type="tel"
+              required
+              inputMode="tel"
+              maxLength={24}
+              autoComplete="tel"
+              value={buyerPhone}
+              onChange={(event) => setBuyerPhone(event.target.value)}
+              placeholder={content.phonePlaceholder}
             />
           </div>
 

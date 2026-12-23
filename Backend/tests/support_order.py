@@ -42,4 +42,5 @@ def order_payload(
         "ebook_slug": slug,
         "buyer_name": name,
         "buyer_email": email,
+        "buyer_phone": "+22790123456",
     }

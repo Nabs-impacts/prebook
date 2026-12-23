@@ -9,6 +9,7 @@ from starlette.types import ASGIApp, Message
 
 from app.core.errors import current_request_id, error_payload
 from app.core.logging import request_id_ctx
+from app.core.text import mask_sensitive_path
 
 REQUEST_ID_HEADER = "X-Request-ID"
 SECURITY_HEADERS = {
@@ -126,7 +127,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
                 extra={
                     "extra_fields": {
                         "method": request.method,
-                        "path": request.url.path,
+                        "path": mask_sensitive_path(request.url.path),
                         "duration_ms": duration_ms,
                     }
                 },
@@ -138,7 +139,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             extra={
                 "extra_fields": {
                     "method": request.method,
-                    "path": request.url.path,
+                    "path": mask_sensitive_path(request.url.path),
                     "status_code": response.status_code,
                     "duration_ms": duration_ms,
                 }

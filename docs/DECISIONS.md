@@ -203,3 +203,15 @@ Ce document archive les décisions détaillées du projet. L'état d'avancement 
 - Les sauvegardes PostgreSQL sont chiffrées, vérifiées par SHA-256 et soumises à rotation.
 - La CI exécute ruff, mypy, pytest avec couverture, `pip-audit`, les migrations et le build Docker.
 - Les tests de charge utilisent un script k6 versionné, avec seuils p95 et scénario de commande optionnel selon la disponibilité du provider de paiement.
+
+
+## Money Fusion comme fournisseur par défaut
+
+- `PAYMENT_PROVIDER=moneyfusion` est la valeur par défaut ; iPay Money reste dans le registre et `fake` reste réservé au développement et aux tests. Les routers et tâches utilisent le provider issu de la configuration.
+- `MoneyFusionProvider` crée un paiement via l'URL secrète `MONEYFUSION_API_URL`, avec `totalPrice`, `article`, `numeroSend`, `nomclient`, `personal_Info`, `return_url` et `webhook_url`. Le token est stocké dans `provider_reference` et l'URL dans `payment_url` ; le token n'est jamais exposé publiquement.
+- Le téléphone acheteur est obligatoire sur `POST /orders`, validé et normalisé au format Niger `+227` suivi de 8 chiffres, transmis au provider puis jamais stocké ni journalisé. Le checkout frontend collecte ce champ.
+- Le webhook Money Fusion utilise un secret de chemin comparé en temps constant sur `/api/v1/webhooks/payments/moneyfusion/{secret}`, répond `200`, ignore les tokens inconnus, ne fait pas confiance au corps et revérifie le statut via `paiementNotif`. Le chemin générique `/webhooks/payments/moneyfusion` répond `404`. Le secret de chemin est masqué dans les journaux.
+- `Montant` est enregistré dans `net_amount`, `moyen` dans `payment_method_used`, et le paiement n'est accepté que si le statut est `paid` avec `Montant + frais >= amount` ; sinon revue manuelle `amount_mismatch`.
+- Un statut `failure` ou `no paid` reste une tentative non terminale : la commande demeure `pending` jusqu'à `MONEYFUSION_ORDER_TTL_MINUTES`, avec dernière vérification puis passage à `failed`. La réconciliation périodique applique ce contrôle en conservant l'espacement progressif par commande.
+- Les remboursements Money Fusion restent manuels via l'endpoint admin existant, avec révocation des jetons de téléchargement. La documentation et les points à confirmer figurent dans `docs/MONEYFUSION.md`.
+- La validation de production exige HTTPS pour les URLs Money Fusion, l'URL publique API et le frontend, et les secrets requis conditionnellement au provider actif. Le webhook Money Fusion utilise par défaut une limite généreuse de 600 tentatives par minute et par IP.

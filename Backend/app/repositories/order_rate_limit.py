@@ -9,13 +9,21 @@ class OrderRateLimitRepository:
     def __init__(self, redis: Redis) -> None:
         self._redis = redis
 
-    def _key(self, ip: str) -> str:
+    def _key(self, ip: str, prefix: str = ORDER_RATE_LIMIT_KEY_PREFIX) -> str:
         digest = hashlib.sha256(ip.encode("utf-8")).hexdigest()
-        return f"{ORDER_RATE_LIMIT_KEY_PREFIX}:{digest}"
+        return f"{prefix}:{digest}"
 
-    async def hit(self, ip: str, window_seconds: int) -> int:
-        key = self._key(ip)
+    async def _hit(self, key: str, window_seconds: int) -> int:
         count = int(await self._redis.incr(key))
         if count == 1:
             await self._redis.expire(key, window_seconds)
         return count
+
+    async def hit(self, ip: str, window_seconds: int) -> int:
+        return await self._hit(self._key(ip), window_seconds)
+
+    async def hit_webhook(self, ip: str, window_seconds: int) -> int:
+        return await self._hit(
+            self._key(ip, "orders:webhook:rate"),
+            window_seconds,
+        )
