@@ -90,3 +90,8 @@ Tester Money Fusion en sandbox avec un vrai compte marchand (mode test, IP fixe 
 - `docs/CHANGES-AGY.md` : audit des changements de l'agent.
 - `docs/SMOKE-TEST.md` : résultats du smoke test.
 - `docs/LOAD-TEST.md` : scénarios et résultats des tests de charge.
+
+## Déploiement Vercel (Frontend-user)
+
+- Ajout de `Frontend/Frontend-user/vercel.json` pour le fallback SPA sur `index.html` (React Router `BrowserRouter`).
+- Variable d'environnement Vercel : `VITE_API_BASE_URL` (URL publique HTTPS du backend).
