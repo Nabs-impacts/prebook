@@ -42,6 +42,7 @@
 - Étoile finale (`StarIllustration.tsx`) remplacée par une médaille obsidienne et or brossé à 10 facettes éclairées géométriquement (lunette dorée chanfreinée et graduations fines), en conservant exactement l'animation CSS existante (`.path-star` / `.route-wrap.in`, délai `4.6s`, `prefers-reduced-motion`).
 - Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001, le frontend utilisateur 5173 et le frontend admin 5174, les deux proxifiant `/api` et `/media` vers 8001.
 - Déploiement Railway : le montage `/media` n'est plus créé qu'avec `STORAGE_BACKEND=local` ; en mode R2, l'application ne dépend plus de l'existence de `/app/storage/public`, ce qui corrige le crash au démarrage des workers et l'échec du healthcheck.
+- Frontend admin prêt pour Vercel : `vercel.json` impose `npm ci`, `npm run build`, `dist` et le rewrite SPA, avec le logo `favicon.svg` identique au frontend utilisateur dans l'onglet, la barre latérale et la page de connexion.
 
 ## Validation
 
@@ -49,6 +50,7 @@
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
+- Frontend admin : `npm run typecheck`, `npm run build` validés après l'ajout de `vercel.json` et du logo partagé.
 - Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 10 tests réussis) et `npm run build` validés après la mise à jour de l’identité créateur et des témoignages.
 - Identité créateur mise à jour : `Amoumoune LN` avec avatar optimisé (`public/placeholders/Amoumoune-ln-avatar.webp`, 256×256, 13,5 Ko, source originale `Amoumoune-ln.png` conservée), sans libellé d’abonnés ni badge de vérification.
 - Carrousel de témoignages converti en cartes HTML natives (5 avis francophones réalistes sans mention « Aperçu provisoire ») ; les anciens SVG `testimonial-1.svg` à `testimonial-4.svg` ont été supprimés.

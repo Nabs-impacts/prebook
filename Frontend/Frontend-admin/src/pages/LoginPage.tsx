@@ -29,8 +29,9 @@ export function LoginPage() {
   return (
     <div className="login-wrapper">
       <section className="card login-card">
-        <h1 className="page-title" style={{ marginBottom: 16 }}>
-          Prebook Admin
+        <h1 className="page-title login-brand" style={{ marginBottom: 16 }}>
+          <img className="brand-logo brand-logo-lg" src="/favicon.svg" alt="" />
+          <span>Prebook Admin</span>
         </h1>
 
         {error && (

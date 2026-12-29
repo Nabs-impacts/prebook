@@ -9,7 +9,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     <div className="admin-shell">
       <aside className="sidebar">
         <div>
-          <div className="brand">Prebook Admin</div>
+          <div className="brand">
+            <img className="brand-logo" src="/favicon.svg" alt="" />
+            <span>Prebook Admin</span>
+          </div>
           <nav className="nav-list">
             <NavLink
               to="/"
