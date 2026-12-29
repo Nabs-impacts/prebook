@@ -62,6 +62,7 @@ Ce document archive les décisions détaillées du projet. L'état d'avancement 
 
 - `StorageBackend` avec `LocalStorageBackend` et `R2StorageBackend`.
 - R2 sélectionné par `STORAGE_BACKEND=r2`, PDF privés et couvertures via `R2_PUBLIC_BASE_URL`.
+- Le montage statique `/media` n'est enregistré qu'avec `STORAGE_BACKEND=local` ; en R2, les médias publics sont servis par `R2_PUBLIC_BASE_URL` et le répertoire local `/app/storage/public` n'est pas requis au démarrage.
 - PDF servis par URL présignée courte pour R2.
 - Modèle `Video` avec enums `video_provider` et `video_status`, index sur ebook, provider et statut.
 - `Ebook.preview_video_id` pointe vers `videos.id` avec `ON DELETE SET NULL`.

@@ -1,7 +1,9 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
 from app.core.config import get_settings
+from app.main import create_app
 from app.services.storage import R2StorageBackend, get_storage_backend
 
 
@@ -111,5 +113,25 @@ def test_storage_backend_selection_uses_r2(monkeypatch: pytest.MonkeyPatch) -> N
     try:
         backend = get_storage_backend()
         assert isinstance(backend, R2StorageBackend)
+    finally:
+        get_settings.cache_clear()
+
+
+def test_create_app_skips_local_media_mount_when_storage_is_r2(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("STORAGE_BACKEND", "r2")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "missing"))
+    monkeypatch.setenv("R2_ACCOUNT_ID", "account")
+    monkeypatch.setenv("R2_ACCESS_KEY_ID", "access")
+    monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "secret")
+    monkeypatch.setenv("R2_BUCKET", "bucket")
+    monkeypatch.setenv("R2_PUBLIC_BASE_URL", "https://cdn.prebook.test")
+    get_settings.cache_clear()
+    try:
+        application = create_app()
+        assert not any(getattr(route, "name", None) == "media" for route in application.routes)
+        assert not (tmp_path / "missing").exists()
     finally:
         get_settings.cache_clear()

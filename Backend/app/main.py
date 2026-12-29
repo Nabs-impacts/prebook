@@ -68,11 +68,12 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(api_router, prefix="/api/v1")
     get_storage_backend()
-    app.mount(
-        settings.STORAGE_PUBLIC_URL,
-        StaticFiles(directory=settings.storage_public_dir),
-        name="media",
-    )
+    if settings.STORAGE_BACKEND == "local":
+        app.mount(
+            settings.STORAGE_PUBLIC_URL,
+            StaticFiles(directory=settings.storage_public_dir),
+            name="media",
+        )
     return app
 
 

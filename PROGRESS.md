@@ -41,6 +41,7 @@
 - Animations alignées sur `plusjamaisperdu.fr` : révélation progressive des sections, tracé animé de la courbe SVG au défilement, apparition séquentielle des 5 cartes, étoile finale et hauteur dynamique du carrousel (avec support vidéo/image).
 - Étoile finale (`StarIllustration.tsx`) remplacée par une médaille obsidienne et or brossé à 10 facettes éclairées géométriquement (lunette dorée chanfreinée et graduations fines), en conservant exactement l'animation CSS existante (`.path-star` / `.route-wrap.in`, délai `4.6s`, `prefers-reduced-motion`).
 - Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001, le frontend utilisateur 5173 et le frontend admin 5174, les deux proxifiant `/api` et `/media` vers 8001.
+- Déploiement Railway : le montage `/media` n'est plus créé qu'avec `STORAGE_BACKEND=local` ; en mode R2, l'application ne dépend plus de l'existence de `/app/storage/public`, ce qui corrige le crash au démarrage des workers et l'échec du healthcheck.
 
 ## Validation
 
@@ -65,7 +66,7 @@
 
 ## Prochaine étape
 
-Tester Money Fusion en sandbox avec un vrai compte marchand (mode test, IP fixe éventuelle, webhook public HTTPS), puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable ou le provider fake avant de clore l'étape 10.
+Redéployer le backend sur Railway avec `STORAGE_BACKEND=r2`, vérifier `GET /api/v1/health` puis `GET /api/v1/ready`, et confirmer qu'aucun worker ne redémarre en boucle. Tester ensuite Money Fusion en sandbox avec un vrai compte marchand (mode test, IP fixe éventuelle, webhook public HTTPS), puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable ou le provider fake avant de clore l'étape 10.
 
 ## Durcissement production
 
