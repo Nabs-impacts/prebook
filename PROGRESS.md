@@ -22,6 +22,7 @@
 - Backend complet : authentification, réglages, catalogue, avis, vidéos, commandes, Money Fusion par défaut avec iPay conservé, réconciliation, tatouage, téléchargement, statistiques et administration.
 - Deux frontends React/Vite opérationnels avec build Docker et proxy API.
 - Docker Compose orchestre PostgreSQL, Redis, migrations, API, worker et frontends.
+- `.env` local nettoyé pour Money Fusion : variables iPay supprimées, `PAYMENT_PROVIDER=moneyfusion`, `PAYMENT_FAKE_ENABLED=false`, secret de chemin webhook généré ; `MONEYFUSION_API_URL` reste à renseigner avec le lien fourni par Money Fusion.
 - Une passe de réorganisation est en cours : audit, hygiène Git, documentation, smoke test et contrôles finaux.
 - Durcissement production appliqué : configuration validée au démarrage, en-têtes de sécurité, limitation de taille, Sentry avec scrubbing, journaux JSON masqués, sondes liveness/readiness séparées, timeouts base/Redis, durcissement des URLs vidéo externes, rate limiting des téléchargements et réinitialisation de mot de passe admin auditée.
 - Déploiement production documenté : `docker-compose.prod.yml`, Caddy HTTPS, PostgreSQL/Redis non exposés, sauvegardes chiffrées et pipeline CI.
@@ -68,7 +69,7 @@
 
 ## Prochaine étape
 
-Redéployer le backend sur Railway avec `STORAGE_BACKEND=r2`, vérifier `GET /api/v1/health` puis `GET /api/v1/ready`, et confirmer qu'aucun worker ne redémarre en boucle. Tester ensuite Money Fusion en sandbox avec un vrai compte marchand (mode test, IP fixe éventuelle, webhook public HTTPS), puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable ou le provider fake avant de clore l'étape 10.
+Renseigner `MONEYFUSION_API_URL` dans `.env` avec le lien secret fourni par Money Fusion, puis remplacer `API_PUBLIC_BASE_URL` et `FRONTEND_BASE_URL` par les URL publiques HTTPS du backend et du frontend (ou exposer le backend local via un tunnel HTTPS) pour que le webhook soit joignable. Redéployer le backend sur Railway avec `STORAGE_BACKEND=r2`, vérifier `GET /api/v1/health` puis `GET /api/v1/ready`, et confirmer qu'aucun worker ne redémarre en boucle. Tester ensuite Money Fusion avec un vrai compte marchand, puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable avant de clore l'étape 10.
 
 ## Durcissement production
 
