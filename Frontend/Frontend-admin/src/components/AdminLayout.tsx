@@ -40,6 +40,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               Commandes & DRM
             </NavLink>
             <NavLink
+              to="/coupons"
+              className={({ isActive }) =>
+                `nav-item${isActive ? " active" : ""}`
+              }
+            >
+              Coupons
+            </NavLink>
+            <NavLink
               to="/reviews"
               className={({ isActive }) =>
                 `nav-item${isActive ? " active" : ""}`

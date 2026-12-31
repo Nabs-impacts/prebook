@@ -9,6 +9,7 @@ interface PricingSectionProps {
   productName: string;
   paymentsEnabled: boolean;
   onBuy: () => void;
+  isFree?: boolean;
 }
 
 export function PricingSection({
@@ -18,11 +19,19 @@ export function PricingSection({
   productName,
   paymentsEnabled,
   onBuy,
+  isFree = false,
 }: PricingSectionProps) {
-  const formattedPrice = formatPrice(price);
+  const formattedPrice = isFree
+    ? pricing.freePriceLabel
+    : formatPrice(price);
+  const priceLines = isFree ? pricing.freePriceLines : pricing.priceLines;
+  const ctaLabel = isFree ? pricing.freeCtaLabel : pricing.ctaLabel;
   const priceClassName =
     formattedPrice.length > 6 ? "pricing-price is-long" : "pricing-price";
-  const urgency = pricing.urgencyTemplate.replace("{price}", formattedPrice);
+  const urgency = isFree
+    ? pricing.freeUrgency
+    : pricing.urgencyTemplate.replace("{price}", formattedPrice);
+  const purchaseDisabled = !isFree && !paymentsEnabled;
 
   return (
     <section
@@ -58,7 +67,7 @@ export function PricingSection({
         <div className="pricing-price-row">
           <div className="pricing-price-meta">
             <p className="pricing-label">{pricing.priceLabel}</p>
-            {pricing.priceLines.map((line) => (
+            {priceLines.map((line) => (
               <p className="pricing-line" key={line}>
                 {line}
               </p>
@@ -67,19 +76,19 @@ export function PricingSection({
           <p className={priceClassName}>{formattedPrice}</p>
         </div>
 
-        {!paymentsEnabled ? (
+        {purchaseDisabled ? (
           <p className="pricing-disabled">{pricing.paymentsDisabled}</p>
         ) : null}
 
         <BuyButton
-          label={pricing.ctaLabel}
+          label={ctaLabel}
           onClick={onBuy}
           variant="light"
           className="pricing-cta"
-          disabled={!paymentsEnabled}
+          disabled={purchaseDisabled}
         />
 
-        {pricing.guarantee ? (
+        {!isFree && pricing.guarantee ? (
           <p className="pricing-guarantee">
             <span aria-hidden="true">✓</span> {pricing.guarantee}
           </p>

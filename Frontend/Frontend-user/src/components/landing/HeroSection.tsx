@@ -7,9 +7,10 @@ import { VideoPreview } from "./VideoPreview";
 interface HeroSectionProps {
   hero: LandingHero;
   ebook: EbookDetail;
+  isFree?: boolean;
 }
 
-export function HeroSection({ hero, ebook }: HeroSectionProps) {
+export function HeroSection({ hero, ebook, isFree = false }: HeroSectionProps) {
   return (
     <section className="hero" id="top" aria-labelledby="landing-title">
       <h1 className="hero-title" id="landing-title">
@@ -46,7 +47,7 @@ export function HeroSection({ hero, ebook }: HeroSectionProps) {
       </div>
 
       <a href="#prix" id="hero-cta" className="buy-button hero-cta">
-        <span>{hero.ctaLabel}</span>
+        <span>{isFree ? hero.freeCtaLabel : hero.ctaLabel}</span>
         <span aria-hidden="true" className="buy-button-arrow">
           →
         </span>

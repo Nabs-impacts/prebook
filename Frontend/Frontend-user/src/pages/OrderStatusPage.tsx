@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { fetchOrderStatus, resendDownloadLink } from "../api/endpoints";
+import { provisionalLandingContent } from "../content/landing";
 import { formatDateTime, formatPrice } from "../lib/format";
 import type {
   OrderCreateResponse,
@@ -34,10 +35,13 @@ export function OrderStatusPage() {
       return null;
     }
     return {
-      public_id: routeState.order.public_id,
+      public_id: routeState.order.public_id ?? "",
       status: routeState.order.status,
       amount: routeState.order.amount,
+      original_amount: routeState.order.original_amount,
+      discount_amount: routeState.order.discount_amount,
       currency: routeState.order.currency,
+      provider: routeState.order.provider,
       payment_url: routeState.order.payment_url,
       payment_expires_at: routeState.order.payment_expires_at,
       created_at: routeState.order.created_at,
@@ -179,7 +183,9 @@ export function OrderStatusPage() {
             Suivi de commande
           </h1>
           <span className={`badge badge-${order.status}`}>
-            {STATUS_LABELS[order.status]}
+            {order.status === "paid" && order.provider === "free"
+              ? "Commande confirmée"
+              : STATUS_LABELS[order.status]}
           </span>
         </div>
 
@@ -190,9 +196,27 @@ export function OrderStatusPage() {
             <span className="order-meta-label">Référence</span>
             <code className="order-code">{order.public_id}</code>
           </div>
+          {order.discount_amount > 0 ? (
+            <>
+              <div className="order-meta-row">
+                <span className="order-meta-label">Prix initial</span>
+                <span>{formatPrice(order.original_amount, order.currency)}</span>
+              </div>
+              <div className="order-meta-row">
+                <span className="order-meta-label">Réduction</span>
+                <span>
+                  -{formatPrice(order.discount_amount, order.currency)}
+                </span>
+              </div>
+            </>
+          ) : null}
           <div className="order-meta-row">
             <span className="order-meta-label">Montant</span>
-            <strong>{formatPrice(order.amount, order.currency)}</strong>
+            <strong>
+              {order.amount === 0
+                ? provisionalLandingContent.checkout.freePriceLabel
+                : formatPrice(order.amount, order.currency)}
+            </strong>
           </div>
           <div className="order-meta-row">
             <span className="order-meta-label">Créée le</span>
@@ -200,7 +224,9 @@ export function OrderStatusPage() {
           </div>
           {order.paid_at ? (
             <div className="order-meta-row">
-              <span className="order-meta-label">Payée le</span>
+              <span className="order-meta-label">
+                {order.provider === "free" ? "Confirmée le" : "Payée le"}
+              </span>
               <span>{formatDateTime(order.paid_at)}</span>
             </div>
           ) : null}
@@ -243,8 +269,9 @@ export function OrderStatusPage() {
         {order.status === "paid" && (
           <div className="divider-top">
             <div className="alert alert-success">
-              Paiement reçu ! Ton PDF personnalisé est prêt et ton lien de
-              téléchargement est envoyé par email.
+              {order.provider === "free"
+                ? provisionalLandingContent.checkout.freeSuccessMessage
+                : "Paiement reçu ! Ton PDF personnalisé est prêt et ton lien de téléchargement est envoyé par email."}
             </div>
 
             <h2
@@ -265,7 +292,11 @@ export function OrderStatusPage() {
             )}
             <form onSubmit={handleResend}>
               <div className="field">
-                <label htmlFor="resend-email">Email utilisé lors de l’achat</label>
+                <label htmlFor="resend-email">
+                  {order.provider === "free"
+                    ? "Email utilisé pour la commande"
+                    : "Email utilisé lors de l’achat"}
+                </label>
                 <input
                   id="resend-email"
                   className="input"

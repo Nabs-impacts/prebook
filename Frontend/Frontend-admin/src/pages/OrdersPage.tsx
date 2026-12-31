@@ -304,8 +304,36 @@ export function OrdersPage() {
               {selectedOrder.status}
             </span>
             <span>
-              Brut : <strong>{formatPrice(selectedOrder.amount, selectedOrder.currency)}</strong>
+              Brut :{" "}
+              <strong>
+                {selectedOrder.amount === 0
+                  ? "Gratuit"
+                  : formatPrice(selectedOrder.amount, selectedOrder.currency)}
+              </strong>
             </span>
+            {selectedOrder.discount_amount > 0 && (
+              <>
+                <span className="muted">
+                  Initial :{" "}
+                  {formatPrice(
+                    selectedOrder.original_amount,
+                    selectedOrder.currency,
+                  )}
+                </span>
+                <span className="muted">
+                  Réduction : -
+                  {formatPrice(
+                    selectedOrder.discount_amount,
+                    selectedOrder.currency,
+                  )}
+                </span>
+                {selectedOrder.coupon_code && (
+                  <span className="muted">
+                    Coupon : <code>{selectedOrder.coupon_code}</code>
+                  </span>
+                )}
+              </>
+            )}
             {selectedOrder.net_amount !== null && (
               <span>
                 Net :{" "}
@@ -446,6 +474,7 @@ export function OrdersPage() {
                 <th>Acheteur</th>
                 <th>Ebook</th>
                 <th>Montant</th>
+                <th>Coupon</th>
                 <th>Statut</th>
                 <th>Date</th>
                 <th>Actions</th>
@@ -461,7 +490,29 @@ export function OrdersPage() {
                     <div className="muted">{order.buyer_email}</div>
                   </td>
                   <td>{order.ebook_title}</td>
-                  <td>{formatPrice(order.amount, order.currency)}</td>
+                  <td>
+                    {order.amount === 0
+                      ? "Gratuit"
+                      : formatPrice(order.amount, order.currency)}
+                  </td>
+                  <td>
+                    {order.coupon_code ? (
+                      <>
+                        <code>{order.coupon_code}</code>
+                        {order.discount_amount > 0 && (
+                          <div className="muted">
+                            -
+                            {formatPrice(
+                              order.discount_amount,
+                              order.currency,
+                            )}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td>
                     <span className={`badge badge-${order.status}`}>
                       {order.status}
@@ -490,7 +541,7 @@ export function OrdersPage() {
               ))}
               {orders && orders.items.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="muted">
+                  <td colSpan={7} className="muted">
                     Aucune commande trouvée.
                   </td>
                 </tr>

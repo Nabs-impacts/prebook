@@ -71,6 +71,10 @@ export function useEbookSeo(ebook: EbookDetail, creatorName: string): void {
       },
     };
 
+    if (ebook.price === 0) {
+      product.isAccessibleForFree = true;
+    }
+
     if (
       ebook.average_rating !== null &&
       ebook.reviews_count !== null &&

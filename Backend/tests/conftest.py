@@ -20,6 +20,7 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost:3000")
 from app.core.deps import (
     get_admin_service,
     get_auth_service,
+    get_coupon_service,
     get_download_service,
     get_ebook_service,
     get_order_service,
@@ -29,6 +30,8 @@ from app.core.deps import (
 from app.main import create_app
 from app.repositories.admin import AdminRepository
 from app.repositories.catalog_cache import CatalogCacheRepository
+from app.repositories.coupon import CouponRepository
+from app.repositories.coupon_rate_limit import CouponRateLimitRepository
 from app.repositories.download import DownloadRepository
 from app.repositories.download_rate_limit import DownloadRateLimitRepository
 from app.repositories.ebook import EbookRepository
@@ -44,6 +47,7 @@ from app.repositories.video import VideoRepository
 from app.schemas.settings import SiteSettings
 from app.services.admin import AdminService
 from app.services.auth import AuthService
+from app.services.coupon import CouponService
 from app.services.delivery import DeliveryTokenService
 from app.services.download import DownloadService
 from app.services.ebook import EbookService
@@ -67,6 +71,7 @@ from tests.support_catalog import (
     InMemoryOrderRepository,
     InMemoryReviewRepository,
 )
+from tests.support_coupon import InMemoryCouponRepository
 from tests.support_download import InMemoryDownloadRepository, InMemoryStorageBackend
 from tests.support_order import FakeTaskQueue
 from tests.support_video import FakeCloudflareStreamProvider, InMemoryVideoRepository
@@ -209,6 +214,34 @@ def order_repository(
 
 
 @pytest.fixture
+def coupon_repository(
+    ebook_repository: InMemoryEbookRepository,
+    order_repository: InMemoryOrderRepository,
+) -> InMemoryCouponRepository:
+    return InMemoryCouponRepository(
+        lambda ebook_id: ebook_repository.ebooks.get(ebook_id),
+        lambda: list(order_repository.orders.values()),
+    )
+
+
+@pytest.fixture
+def coupon_service(
+    coupon_repository: InMemoryCouponRepository,
+    ebook_repository: InMemoryEbookRepository,
+    repository: InMemoryAdminRepository,
+    fake_redis: FakeRedis,
+) -> CouponService:
+    return CouponService(
+        cast(CouponRepository, coupon_repository),
+        cast(EbookRepository, ebook_repository),
+        cast(AdminRepository, repository),
+        CouponRateLimitRepository(cast(Redis, fake_redis)),
+        rate_limit_attempts=10,
+        rate_limit_window_seconds=60,
+    )
+
+
+@pytest.fixture
 def fake_payment_provider() -> FakePaymentProvider:
     return FakePaymentProvider(webhook_secret=TEST_FAKE_WEBHOOK_SECRET)
 
@@ -245,6 +278,7 @@ def order_service(
     fake_redis: FakeRedis,
     payment_registry: PaymentProviderRegistry,
     fake_task_queue: FakeTaskQueue,
+    coupon_repository: InMemoryCouponRepository,
 ) -> OrderService:
     settings_service = SettingsService(
         cast(SettingsRepository, settings_repository),
@@ -267,6 +301,7 @@ def order_service(
         reconciliation_interval_minutes=2,
         reconciliation_max_interval_minutes=30,
         task_batch_size=100,
+        coupon_repository=cast(CouponRepository, coupon_repository),
     )
 
 
@@ -277,6 +312,7 @@ async def order_client(
     settings_repository: InMemorySettingsRepository,
     fake_redis: FakeRedis,
     order_service: OrderService,
+    coupon_service: CouponService,
 ) -> AsyncIterator[AsyncClient]:
     admin_repository = cast(AdminRepository, repository)
     token_repository = TokenRepository(cast(Redis, fake_redis))
@@ -297,6 +333,7 @@ async def order_client(
     )
     app.dependency_overrides[get_settings_service] = lambda: settings_service
     app.dependency_overrides[get_order_service] = lambda: order_service
+    app.dependency_overrides[get_coupon_service] = lambda: coupon_service
     app.state.maintenance_settings_provider = settings_service.get_settings
 
     transport = ASGITransport(app=app)

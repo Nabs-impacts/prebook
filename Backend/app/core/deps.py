@@ -12,6 +12,8 @@ from app.db.session import get_redis_client, get_session
 from app.models.user import User
 from app.repositories.admin import AdminRepository
 from app.repositories.catalog_cache import CatalogCacheRepository
+from app.repositories.coupon import CouponRepository
+from app.repositories.coupon_rate_limit import CouponRateLimitRepository
 from app.repositories.download import DownloadRepository
 from app.repositories.download_rate_limit import DownloadRateLimitRepository
 from app.repositories.ebook import EbookRepository
@@ -30,6 +32,7 @@ from app.repositories.tracking import TrackingRepository
 from app.repositories.video import VideoRepository
 from app.services.admin import AdminService
 from app.services.auth import AuthService, ensure_admin, ensure_super_admin
+from app.services.coupon import CouponService
 from app.services.delivery import DeliveryTokenService
 from app.services.download import DownloadService
 from app.services.ebook import EbookService
@@ -123,6 +126,33 @@ def get_payment_state_repository(redis: RedisClient) -> PaymentStateRepository:
     return PaymentStateRepository(redis)
 
 
+def get_coupon_repository(session: DbSession) -> CouponRepository:
+    return CouponRepository(session)
+
+
+def get_coupon_rate_limit_repository(redis: RedisClient) -> CouponRateLimitRepository:
+    return CouponRateLimitRepository(redis)
+
+
+def get_coupon_service(
+    coupon_repository: Annotated[CouponRepository, Depends(get_coupon_repository)],
+    ebook_repository: Annotated[EbookRepository, Depends(get_ebook_repository)],
+    admin_repository: Annotated[AdminRepository, Depends(get_admin_repository)],
+    rate_limit_repository: Annotated[
+        CouponRateLimitRepository, Depends(get_coupon_rate_limit_repository)
+    ],
+) -> CouponService:
+    settings = get_settings()
+    return CouponService(
+        coupon_repository,
+        ebook_repository,
+        admin_repository,
+        rate_limit_repository,
+        rate_limit_attempts=settings.COUPON_VALIDATE_RATE_LIMIT_ATTEMPTS,
+        rate_limit_window_seconds=settings.COUPON_VALIDATE_RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+
 def get_payment_provider_registry() -> PaymentProviderRegistry:
     return get_payment_registry()
 
@@ -149,6 +179,7 @@ def get_order_service(
     payment_state_repository: Annotated[
         PaymentStateRepository, Depends(get_payment_state_repository)
     ],
+    coupon_repository: Annotated[CouponRepository, Depends(get_coupon_repository)],
 ) -> OrderService:
     settings = get_settings()
     return OrderService(
@@ -170,6 +201,7 @@ def get_order_service(
         task_batch_size=settings.ORDER_TASK_BATCH_SIZE,
         webhook_rate_limit_attempts=settings.MONEYFUSION_WEBHOOK_RATE_LIMIT_ATTEMPTS,
         webhook_rate_limit_window_seconds=settings.MONEYFUSION_WEBHOOK_RATE_LIMIT_WINDOW_SECONDS,
+        coupon_repository=coupon_repository,
     )
 
 
@@ -399,6 +431,7 @@ SettingsServiceDep = Annotated[SettingsService, Depends(get_settings_service)]
 EbookServiceDep = Annotated[EbookService, Depends(get_ebook_service)]
 VideoServiceDep = Annotated[VideoService, Depends(get_video_service)]
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
+CouponServiceDep = Annotated[CouponService, Depends(get_coupon_service)]
 DownloadServiceDep = Annotated[DownloadService, Depends(get_download_service)]
 RequireAdminDep = Annotated[User, Depends(require_admin)]
 RequireSuperAdminDep = Annotated[User, Depends(require_super_admin)]

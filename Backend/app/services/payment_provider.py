@@ -105,6 +105,11 @@ def _money_int(value: object) -> int | None:
 class PaymentProvider(ABC):
     code: ClassVar[str]
     expires_order_at_ttl: ClassVar[bool] = False
+    min_amount: ClassVar[int] = 1
+
+    def validate_amount(self, amount: int) -> None:
+        if amount < self.min_amount:
+            raise BadRequestError(f"Le montant minimum {self.code} est de {self.min_amount} XOF.")
 
     @abstractmethod
     async def create_payment(
@@ -204,6 +209,11 @@ class FakePaymentProvider(PaymentProvider):
 
 class IPayMoneyProvider(PaymentProvider):
     code: ClassVar[str] = "ipay_money"
+    min_amount: ClassVar[int] = IPAY_MIN_AMOUNT
+
+    def validate_amount(self, amount: int) -> None:
+        if amount < self.min_amount:
+            raise BadRequestError("Le montant minimum iPay Money est de 50 XOF.")
 
     def __init__(
         self,

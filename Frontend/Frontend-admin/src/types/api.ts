@@ -165,6 +165,9 @@ export interface AdminOrderRead {
   ebook_title: string;
   ebook_slug: string;
   amount: number;
+  original_amount: number;
+  discount_amount: number;
+  coupon_code: string | null;
   currency: string;
   status: OrderStatus;
   provider: string;
@@ -184,6 +187,53 @@ export interface AdminOrderListResponse {
   page: number;
   page_size: number;
   pages: number;
+}
+
+export type CouponType = "percent" | "fixed";
+
+export interface AdminCouponRead {
+  id: string;
+  code: string;
+  type: CouponType;
+  value: number;
+  ebook_id: string | null;
+  ebook_title: string | null;
+  max_uses: number | null;
+  uses_count: number;
+  starts_at: string | null;
+  expires_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface CouponListResponse {
+  items: AdminCouponRead[];
+  total: number;
+  page: number;
+  page_size: number;
+  pages: number;
+}
+
+export interface CouponCreate {
+  code: string;
+  type: CouponType;
+  value: number;
+  ebook_id?: string | null;
+  max_uses?: number | null;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  is_active?: boolean;
+}
+
+export interface CouponUpdate {
+  code?: string;
+  type?: CouponType;
+  value?: number;
+  ebook_id?: string | null;
+  max_uses?: number | null;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  is_active?: boolean;
 }
 
 export interface AdminOrderFilters {

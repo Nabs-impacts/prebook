@@ -1,10 +1,12 @@
 from app.models.admin_audit_log import AdminAuditLog
+from app.models.coupon import Coupon
 from app.models.daily_stat import DailyStat
 from app.models.download_event import DownloadEvent
 from app.models.download_token import DownloadToken
 from app.models.ebook import Ebook
 from app.models.enums import (
     AdminAuditAction,
+    CouponType,
     FulfillmentStatus,
     OrderStatus,
     UserRole,
@@ -22,6 +24,8 @@ from app.models.watermarked_file import WatermarkedFile
 __all__ = [
     "AdminAuditAction",
     "AdminAuditLog",
+    "Coupon",
+    "CouponType",
     "DailyStat",
     "DownloadEvent",
     "DownloadToken",

@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.coupon import Coupon
 from app.models.download_token import DownloadToken
 from app.models.ebook import Ebook
 from app.models.enums import OrderStatus
@@ -27,6 +28,7 @@ class OrderAdminRow:
     order: Order
     ebook_title: str
     ebook_slug: str
+    coupon_code: str | None = None
 
 
 class OrderRepository:
@@ -70,6 +72,24 @@ class OrderRepository:
 
     async def get_by_idempotency_key(self, idempotency_key: str) -> Order | None:
         statement = select(Order).where(Order.idempotency_key == idempotency_key)
+        return await self._session.scalar(statement)
+
+    async def get_paid_free_for_email(
+        self,
+        ebook_id: UUID,
+        email: str,
+    ) -> Order | None:
+        statement = (
+            select(Order)
+            .where(
+                Order.ebook_id == ebook_id,
+                Order.provider == "free",
+                Order.status == OrderStatus.PAID,
+                func.lower(Order.buyer_email) == email.strip().lower(),
+            )
+            .order_by(Order.created_at.desc())
+            .limit(1)
+        )
         return await self._session.scalar(statement)
 
     async def get_by_provider_reference(
@@ -129,15 +149,24 @@ class OrderRepository:
         limit: int,
     ) -> list[OrderAdminRow]:
         statement = (
-            select(Order, Ebook.title, Ebook.slug)
+            select(Order, Ebook.title, Ebook.slug, Coupon.code)
             .join(Ebook, Order.ebook_id == Ebook.id)
+            .outerjoin(Coupon, Order.coupon_id == Coupon.id)
             .where(*self._conditions(filters))
             .order_by(Order.created_at.desc(), Order.id.desc())
             .offset(offset)
             .limit(limit)
         )
         rows = (await self._session.execute(statement)).all()
-        return [OrderAdminRow(order=row[0], ebook_title=row[1], ebook_slug=row[2]) for row in rows]
+        return [
+            OrderAdminRow(
+                order=row[0],
+                ebook_title=row[1],
+                ebook_slug=row[2],
+                coupon_code=row[3],
+            )
+            for row in rows
+        ]
 
     async def count_admin(self, filters: OrderAdminFilters) -> int:
         statement = (
@@ -150,14 +179,20 @@ class OrderRepository:
 
     async def get_admin_detail(self, order_id: UUID) -> OrderAdminRow | None:
         statement = (
-            select(Order, Ebook.title, Ebook.slug)
+            select(Order, Ebook.title, Ebook.slug, Coupon.code)
             .join(Ebook, Order.ebook_id == Ebook.id)
+            .outerjoin(Coupon, Order.coupon_id == Coupon.id)
             .where(Order.id == order_id)
         )
         row = (await self._session.execute(statement)).first()
         if row is None:
             return None
-        return OrderAdminRow(order=row[0], ebook_title=row[1], ebook_slug=row[2])
+        return OrderAdminRow(
+            order=row[0],
+            ebook_title=row[1],
+            ebook_slug=row[2],
+            coupon_code=row[3],
+        )
 
     async def create(self, order: Order) -> Order:
         self._session.add(order)

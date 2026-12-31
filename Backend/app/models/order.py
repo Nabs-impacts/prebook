@@ -20,6 +20,7 @@ from app.models.enums import FulfillmentStatus, OrderStatus, enum_values
 from app.models.mixins import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
+    from app.models.coupon import Coupon
     from app.models.download_token import DownloadToken
     from app.models.ebook import Ebook
     from app.models.user import User
@@ -37,9 +38,12 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         Index("ix_orders_buyer_email", "buyer_email"),
         Index("ix_orders_paid_at", "paid_at"),
         Index("ix_orders_fulfillment_status", "fulfillment_status"),
+        Index("ix_orders_coupon_id", "coupon_id"),
         UniqueConstraint("provider", "provider_reference", name="uq_orders_provider_reference"),
         UniqueConstraint("idempotency_key", name="uq_orders_idempotency_key"),
         CheckConstraint("amount >= 0", name="amount_non_negative"),
+        CheckConstraint("original_amount >= 0", name="original_amount_non_negative"),
+        CheckConstraint("discount_amount >= 0", name="discount_amount_non_negative"),
     )
 
     user_id: Mapped[UUID | None] = mapped_column(
@@ -53,6 +57,22 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
         nullable=False,
     )
     amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    original_amount: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+    discount_amount: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+    coupon_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("coupons.id", ondelete="SET NULL"),
+        nullable=True,
+    )
     currency: Mapped[str] = mapped_column(
         String(3),
         nullable=False,
@@ -96,6 +116,7 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
     user: Mapped["User | None"] = relationship(back_populates="orders", lazy="raise")
     ebook: Mapped["Ebook"] = relationship(back_populates="orders", lazy="raise")
+    coupon: Mapped["Coupon | None"] = relationship(back_populates="orders", lazy="raise")
     download_tokens: Mapped[list["DownloadToken"]] = relationship(
         back_populates="order",
         lazy="raise",

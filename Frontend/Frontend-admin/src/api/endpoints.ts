@@ -9,6 +9,10 @@ import type {
   AdminOrderListResponse,
   AdminOrderRead,
   AdminRead,
+  AdminCouponRead,
+  CouponCreate,
+  CouponListResponse,
+  CouponUpdate,
   AdminReviewListResponse,
   AdminUpdate,
   EbookCreate,
@@ -397,6 +401,46 @@ export function traceWatermark(file: File): Promise<WatermarkTraceResponse> {
   return apiRequest<WatermarkTraceResponse>("/api/v1/admin/watermarks/trace", {
     method: "POST",
     body: form,
+  });
+}
+
+export function fetchAdminCoupons(
+  page = 1,
+  pageSize = 20,
+  signal?: AbortSignal,
+): Promise<CouponListResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
+  return apiRequest<CouponListResponse>(
+    `/api/v1/admin/coupons?${params.toString()}`,
+    { signal },
+  );
+}
+
+export function createAdminCoupon(
+  payload: CouponCreate,
+): Promise<AdminCouponRead> {
+  return apiRequest<AdminCouponRead>("/api/v1/admin/coupons", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateAdminCoupon(
+  couponId: string,
+  payload: CouponUpdate,
+): Promise<AdminCouponRead> {
+  return apiRequest<AdminCouponRead>(`/api/v1/admin/coupons/${couponId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminCoupon(couponId: string): Promise<void> {
+  return apiRequest<void>(`/api/v1/admin/coupons/${couponId}`, {
+    method: "DELETE",
   });
 }
 

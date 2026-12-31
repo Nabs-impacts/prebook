@@ -24,6 +24,7 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
   const settings = useSiteSettings();
   const content = provisionalLandingContent;
   const productName = ebook.title || content.product.name;
+  const isFree = ebook.price === 0;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   useEbookSeo(ebook, content.creator.name);
@@ -40,12 +41,16 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
     <div className="landing">
       <SalesHeader
         creator={content.creator}
-        ctaLabel={content.hero.headerCtaLabel}
+        ctaLabel={
+          isFree
+            ? content.hero.freeHeaderCtaLabel
+            : content.hero.headerCtaLabel
+        }
       />
 
       <main className="landing-main">
         <div className="landing-column">
-          <HeroSection hero={content.hero} ebook={ebook} />
+          <HeroSection hero={content.hero} ebook={ebook} isFree={isFree} />
           <div className="gridsec">
             <PathSection path={content.path} productName={productName} />
             <RevealBlock>
@@ -60,6 +65,7 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
               productName={productName}
               paymentsEnabled={settings.payments_enabled}
               onBuy={openCheckout}
+              isFree={isFree}
             />
           </RevealBlock>
           <RevealBlock>
@@ -72,7 +78,10 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
             />
           </RevealBlock>
           <RevealBlock>
-            <StrongMessageSection message={content.strongMessage} />
+            <StrongMessageSection
+              message={content.strongMessage}
+              isFree={isFree}
+            />
           </RevealBlock>
           <RevealBlock>
             <FaqSection faq={content.faq} />
@@ -84,7 +93,10 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
         </div>
       </main>
 
-      <StickyBuyBar label={content.hero.ctaLabel} hidden={checkoutOpen} />
+      <StickyBuyBar
+        label={isFree ? content.hero.freeCtaLabel : content.hero.ctaLabel}
+        hidden={checkoutOpen}
+      />
 
       <CheckoutDialog
         open={checkoutOpen}
@@ -93,6 +105,7 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
         content={content.checkout}
         paymentsEnabled={settings.payments_enabled}
         paymentsDisabledLabel={content.pricing.paymentsDisabled}
+        isFree={isFree}
       />
     </div>
   );

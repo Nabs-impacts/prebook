@@ -23,6 +23,11 @@ class FulfillmentStatus(StrEnum):
     FAILED = "failed"
 
 
+class CouponType(StrEnum):
+    PERCENT = "percent"
+    FIXED = "fixed"
+
+
 class VideoProviderType(StrEnum):
     CLOUDFLARE_STREAM = "cloudflare_stream"
     EXTERNAL_URL = "external_url"
@@ -50,6 +55,9 @@ class AdminAuditAction(StrEnum):
     DOWNLOAD_TOKEN_REGENERATED = "download_token_regenerated"
     DOWNLOAD_TOKENS_REVOKED = "download_tokens_revoked"
     WATERMARK_TRACED = "watermark_traced"
+    COUPON_CREATED = "coupon_created"
+    COUPON_UPDATED = "coupon_updated"
+    COUPON_DELETED = "coupon_deleted"
 
 
 def enum_values(enum_type: type[PythonEnum]) -> list[str]:

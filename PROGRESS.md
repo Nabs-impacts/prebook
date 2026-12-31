@@ -23,10 +23,13 @@
 - Deux frontends React/Vite opérationnels avec build Docker et proxy API.
 - Docker Compose orchestre PostgreSQL, Redis, migrations, API, worker et frontends.
 - `.env` local nettoyé pour Money Fusion : variables iPay supprimées, `PAYMENT_PROVIDER=moneyfusion`, `PAYMENT_FAKE_ENABLED=false`, secret de chemin webhook généré ; `MONEYFUSION_API_URL` reste à renseigner avec le lien fourni par Money Fusion.
+- Backend déployé en production sur le VPS : `api.tenora-digital.store`, stack `docker-compose.prod.yml` saine (PostgreSQL, Redis, API, worker, Caddy), migrations à jour, TLS Let's Encrypt actif, `GET /api/v1/health` et `/api/v1/ready` en `200`, CORS autorisé pour `https://tenora-digital.store`, `https://www.tenora-digital.store`, `https://admin.tenora-digital.store` et les deux frontends Vercel.
+- Reste à finaliser côté exploitation : installation de `cron` par l'utilisateur root sur le VPS, saisie de la phrase de passe pour la sauvegarde quotidienne dans le crontab de `deploy`, création du super administrateur et définition de `VITE_API_BASE_URL=https://api.tenora-digital.store` sur les deux projets Vercel.
 - Une passe de réorganisation est en cours : audit, hygiène Git, documentation, smoke test et contrôles finaux.
 - Durcissement production appliqué : configuration validée au démarrage, en-têtes de sécurité, limitation de taille, Sentry avec scrubbing, journaux JSON masqués, sondes liveness/readiness séparées, timeouts base/Redis, durcissement des URLs vidéo externes, rate limiting des téléchargements et réinitialisation de mot de passe admin auditée.
 - Déploiement production documenté : `docker-compose.prod.yml`, Caddy HTTPS, PostgreSQL/Redis non exposés, sauvegardes chiffrées et pipeline CI.
 - Page de vente du Frontend utilisateur et pages secondaires (catalogue multi-ebooks, suivi de commande, renvoi, téléchargement, mentions légales, CGV, maintenance) refondues sur le design `plusjamaisperdu.fr` et la maquette `docs/reference/landing-reference.html`.
+- Ebooks gratuits et coupons de réduction implémentés de bout en bout : commande gratuite `provider=free` sans téléphone, anti-doublon par email avec `delivery_email`, CRUD admin des coupons avec audit, validation publique limitée par IP, remises en pourcentage ou montant fixe, `max_uses` verrouillé en transaction, affichage `Gratuit` et code promo dans les deux frontends.
 
 ## Décisions récentes
 
@@ -44,15 +47,17 @@
 - Développement local sans conflit : une autre application `SmartAgri` occupe les ports 5432/6379/8000, donc Prebook utilise PostgreSQL 55432, Redis 56379, le backend uvicorn 8001, le frontend utilisateur 5173 et le frontend admin 5174, les deux proxifiant `/api` et `/media` vers 8001.
 - Déploiement Railway : le montage `/media` n'est plus créé qu'avec `STORAGE_BACKEND=local` ; en mode R2, l'application ne dépend plus de l'existence de `/app/storage/public`, ce qui corrige le crash au démarrage des workers et l'échec du healthcheck.
 - Frontend admin prêt pour Vercel : `vercel.json` impose `npm ci`, `npm run build`, `dist` et le rewrite SPA, avec le logo `favicon.svg` identique au frontend utilisateur dans l'onglet, la barre latérale et la page de connexion.
+- Coupons : `percent`/`fixed`, portée globale ou ebook, dates, activation et quota `max_uses` ; la suppression d'un coupon déjà utilisé le désactive pour préserver l'historique des commandes.
+- Commandes gratuites : `amount=0` finalise immédiatement la commande en `PAID` sans appeler de provider ni bloquer sur `payments_enabled` ; un doublon gratuit pour le même email renvoie l'email de livraison sans exposer l'ancienne commande.
 
 ## Validation
 
-- Backend : `pytest` (157 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app tests`, `pip-audit` sans vulnérabilité connue.
+- Backend : `pytest` (167 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app`, `pip-audit` sans vulnérabilité connue.
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.
 - Frontend admin : `npm run typecheck`, `npm run build` validés après l'ajout de `vercel.json` et du logo partagé.
-- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 10 tests réussis) et `npm run build` validés après la mise à jour de l’identité créateur et des témoignages.
+- Frontend utilisateur : `npm run typecheck`, `npm run lint` (0 erreur, 0 avertissement), `npm run test` (4 fichiers, 11 tests réussis) et `npm run build` validés après la mise à jour de l’identité créateur, des témoignages et de l’offre gratuite.
 - Identité créateur mise à jour : `Amoumoune LN` avec avatar optimisé (`public/placeholders/Amoumoune-ln-avatar.webp`, 256×256, 13,5 Ko, source originale `Amoumoune-ln.png` conservée), sans libellé d’abonnés ni badge de vérification.
 - Carrousel de témoignages converti en cartes HTML natives (5 avis francophones réalistes sans mention « Aperçu provisoire ») ; les anciens SVG `testimonial-1.svg` à `testimonial-4.svg` ont été supprimés.
 - Captures desktop (1280 px) et mobile (390 px) vérifiées avec Playwright et rangées dans `docs/screenshots/`.
@@ -69,7 +74,7 @@
 
 ## Prochaine étape
 
-Renseigner `MONEYFUSION_API_URL` dans `.env` avec le lien secret fourni par Money Fusion, puis remplacer `API_PUBLIC_BASE_URL` et `FRONTEND_BASE_URL` par les URL publiques HTTPS du backend et du frontend (ou exposer le backend local via un tunnel HTTPS) pour que le webhook soit joignable. Redéployer le backend sur Railway avec `STORAGE_BACKEND=r2`, vérifier `GET /api/v1/health` puis `GET /api/v1/ready`, et confirmer qu'aucun worker ne redémarre en boucle. Tester ensuite Money Fusion avec un vrai compte marchand, puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avec Money Fusion joignable avant de clore l'étape 10.
+Finaliser l'exploitation du VPS : installer `cron` en root, ajouter la ligne de sauvegarde quotidienne dans le crontab de `deploy` avec la phrase de passe de l'utilisateur, créer le compte super administrateur via la CLI, configurer `VITE_API_BASE_URL=https://api.tenora-digital.store` sur les projets Vercel `prebookuser` et admin puis redéployer les frontends. Tester ensuite Money Fusion avec le compte marchand réel (IP VPS autorisée, webhook public HTTPS, validation du montant minimum éventuel), puis terminer le smoke test de bout en bout et rejouer le scénario de charge commande avant de clore l'étape 10.
 
 ## Durcissement production
 

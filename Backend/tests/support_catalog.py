@@ -226,6 +226,19 @@ class InMemoryOrderRepository:
     async def get_by_idempotency_key(self, idempotency_key: str) -> Order | None:
         return self._idempotency.get(idempotency_key)
 
+    async def get_paid_free_for_email(self, ebook_id: UUID, email: str) -> Order | None:
+        normalized = email.strip().lower()
+        for order in self.orders.values():
+            if (
+                order.ebook_id == ebook_id
+                and order.provider == "free"
+                and order.status is OrderStatus.PAID
+                and order.amount == 0
+                and order.buyer_email.strip().lower() == normalized
+            ):
+                return order
+        return None
+
     async def get_by_provider_reference(
         self,
         provider: str,

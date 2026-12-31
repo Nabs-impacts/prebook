@@ -5,11 +5,13 @@ import { RichText } from "./RichText";
 interface StrongMessageSectionProps {
   message: LandingStrongMessage;
   ctaHref?: string;
+  isFree?: boolean;
 }
 
 export function StrongMessageSection({
   message,
   ctaHref = "#prix",
+  isFree = false,
 }: StrongMessageSectionProps) {
   return (
     <section
@@ -41,7 +43,7 @@ export function StrongMessageSection({
       </div>
 
       <a href={ctaHref} className="buy-button">
-        <span>{message.ctaLabel}</span>
+        <span>{isFree ? message.freeCtaLabel : message.ctaLabel}</span>
         <span aria-hidden="true" className="buy-button-arrow">
           →
         </span>

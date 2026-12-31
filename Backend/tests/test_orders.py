@@ -493,3 +493,72 @@ async def test_admin_can_recheck_order_with_audit(
     assert response.json()["status"] == "paid"
     assert repository.audit_logs[-1].action is AdminAuditAction.ORDER_RECHECKED
     assert repository.audit_logs[-1].admin_id == actor.id
+
+
+async def test_free_ebook_creates_paid_free_order_without_phone(
+    order_client: AsyncClient,
+    ebook_repository: InMemoryEbookRepository,
+    fake_payment_provider: FakePaymentProvider,
+    fake_task_queue: FakeTaskQueue,
+) -> None:
+    ebook = await seed_ebook(ebook_repository, price=0)
+    payload = order_payload()
+    payload.pop("buyer_phone")
+
+    response = await order_client.post("/api/v1/orders", json=payload)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["public_id"] is not None
+    assert body["status"] == "paid"
+    assert body["amount"] == 0
+    assert body["original_amount"] == ebook.price
+    assert body["discount_amount"] == 0
+    assert body["provider"] == "free"
+    assert body["payment_url"] is None
+    assert body["payment_expires_at"] is None
+    assert body["delivery_email"] is None
+    assert fake_payment_provider is not None
+    assert fake_task_queue.fulfilled == [UUID(body["public_id"])]
+
+
+async def test_free_ebook_duplicate_returns_delivery_email_without_new_order(
+    order_client: AsyncClient,
+    ebook_repository: InMemoryEbookRepository,
+    order_repository: InMemoryOrderRepository,
+) -> None:
+    await seed_ebook(ebook_repository, price=0)
+
+    first = await create_order(order_client, email="buyer@example.com")
+    second = await create_order(order_client, email="BUYER@example.com")
+
+    assert first["public_id"] is not None
+    assert second["public_id"] is None
+    assert second["status"] == "paid"
+    assert second["amount"] == 0
+    assert second["provider"] == "free"
+    assert second["delivery_email"] == "buyer@example.com"
+    assert len(order_repository.orders) == 1
+
+
+async def test_free_ebook_works_when_payments_disabled(
+    order_client: AsyncClient,
+    ebook_repository: InMemoryEbookRepository,
+    repository: InMemoryAdminRepository,
+) -> None:
+    await seed_ebook(ebook_repository, price=0)
+    await seed_user(repository, "admin@example.com", UserRole.ADMIN)
+    token = await login(order_client, "admin@example.com")
+    update = await order_client.patch(
+        "/api/v1/admin/settings",
+        headers=auth_header(token),
+        json={"payments_enabled": False},
+    )
+    assert update.status_code == 200
+    payload = order_payload()
+    payload.pop("buyer_phone")
+
+    response = await order_client.post("/api/v1/orders", json=payload)
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "paid"

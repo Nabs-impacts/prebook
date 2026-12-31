@@ -29,6 +29,8 @@ export interface LandingHero {
   bullets: string[];
   ctaLabel: string;
   headerCtaLabel: string;
+  freeCtaLabel: string;
+  freeHeaderCtaLabel: string;
 }
 
 export interface LandingPathStep {
@@ -64,6 +66,10 @@ export interface LandingPricing {
   urgencyTemplate: string;
   disclaimer: string;
   paymentsDisabled: string;
+  freePriceLabel: string;
+  freePriceLines: string[];
+  freeCtaLabel: string;
+  freeUrgency: string;
 }
 
 export interface LandingCheckout {
@@ -82,6 +88,25 @@ export interface LandingCheckout {
   genericError: string;
   closeLabel: string;
   secureNote: string;
+  freeTitle: string;
+  freeDescription: string;
+  freeSubmitLabel: string;
+  freeSubmittingLabel: string;
+  freeValidationError: string;
+  freeSecureNote: string;
+  freeSuccessMessage: string;
+  freeDuplicateMessageTemplate: string;
+  freePriceLabel: string;
+  promoLabel: string;
+  promoPlaceholder: string;
+  promoApplyLabel: string;
+  promoApplyingLabel: string;
+  promoRemoveLabel: string;
+  promoAppliedLabel: string;
+  promoOriginalLabel: string;
+  promoDiscountLabel: string;
+  promoTotalLabel: string;
+  promoError: string;
 }
 
 export interface LandingTestimonial {
@@ -114,6 +139,7 @@ export interface LandingStrongMessage {
   titleLines: TitleLine[];
   paragraphs: TextRun[][];
   ctaLabel: string;
+  freeCtaLabel: string;
 }
 
 export interface LandingFaqItem {
@@ -192,6 +218,8 @@ export const provisionalLandingContent: LandingContent = {
     ],
     ctaLabel: "Trouve ta voie maintenant",
     headerCtaLabel: "Trouver ma voie",
+    freeCtaLabel: "Recevoir mon guide gratuitement",
+    freeHeaderCtaLabel: "Recevoir gratuitement",
   },
   path: {
     titleBefore: "Dans",
@@ -252,6 +280,10 @@ export const provisionalLandingContent: LandingContent = {
     urgencyTemplate: "Obtiens ton accès à {price}",
     disclaimer: "Le prix actuel ne sera pas maintenu indéfiniment.",
     paymentsDisabled: "Les paiements sont temporairement désactivés.",
+    freePriceLabel: "Gratuit",
+    freePriceLines: ["Accès à vie", "Sans paiement"],
+    freeCtaLabel: "Recevoir gratuitement",
+    freeUrgency: "Reçois ton accès gratuitement",
   },
   checkout: {
     title: "Reçois ton accès",
@@ -272,6 +304,27 @@ export const provisionalLandingContent: LandingContent = {
     closeLabel: "Fermer",
     secureNote:
       "Paiement sécurisé. Ton lien de téléchargement personnel est envoyé par email.",
+    freeTitle: "Reçois ton guide gratuitement",
+    freeDescription:
+      "Renseigne ton nom et ton email pour recevoir ton guide personnalisé tout de suite.",
+    freeSubmitLabel: "Recevoir mon guide gratuitement",
+    freeSubmittingLabel: "Envoi en cours...",
+    freeValidationError: "Veuillez renseigner votre nom et votre email.",
+    freeSecureNote:
+      "Aucun paiement demandé. Ton lien de téléchargement personnel est envoyé par email.",
+    freeSuccessMessage: "Ton guide arrive par email",
+    freeDuplicateMessageTemplate: "Ton guide t’a déjà été envoyé à {email}.",
+    freePriceLabel: "Gratuit",
+    promoLabel: "Code promo",
+    promoPlaceholder: "Ton code promo",
+    promoApplyLabel: "Appliquer",
+    promoApplyingLabel: "Vérification...",
+    promoRemoveLabel: "Retirer",
+    promoAppliedLabel: "Code promo appliqué",
+    promoOriginalLabel: "Prix initial",
+    promoDiscountLabel: "Réduction",
+    promoTotalLabel: "Total",
+    promoError: "Impossible de vérifier ce code promo.",
   },
   socialProof: {
     title: "Ils ne sont plus perdus",
@@ -375,6 +428,7 @@ export const provisionalLandingContent: LandingContent = {
       ],
     ],
     ctaLabel: "Trouve ta voie maintenant",
+    freeCtaLabel: "Recevoir mon guide gratuitement",
   },
   faq: {
     title: "Tes questions.",

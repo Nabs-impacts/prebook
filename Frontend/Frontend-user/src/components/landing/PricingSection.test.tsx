@@ -28,6 +28,33 @@ describe("PricingSection", () => {
     expect(onBuy).toHaveBeenCalledTimes(1);
   });
 
+  it("affiche une offre gratuite sans paiement", () => {
+    const onBuy = vi.fn();
+    render(
+      <PricingSection
+        pricing={provisionalLandingContent.pricing}
+        price={0}
+        brandMark="PB"
+        productName="LE GUIDE PROVISOIRE"
+        paymentsEnabled={false}
+        onBuy={onBuy}
+        isFree
+      />,
+    );
+    expect(
+      screen.getByText(provisionalLandingContent.pricing.freePriceLabel),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(provisionalLandingContent.pricing.paymentsDisabled),
+    ).not.toBeInTheDocument();
+    const button = screen.getByRole("button", {
+      name: new RegExp(provisionalLandingContent.pricing.freeCtaLabel),
+    });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(onBuy).toHaveBeenCalledTimes(1);
+  });
+
   it("désactive l'achat quand les paiements sont coupés", () => {
     const { onBuy } = renderPricing(vi.fn(), false);
     const button = screen.getByRole("button", {

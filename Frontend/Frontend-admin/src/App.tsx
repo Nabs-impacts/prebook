@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AdminLayout } from "./components/AdminLayout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AdminsPage } from "./pages/AdminsPage";
+import { CouponsPage } from "./pages/CouponsPage";
 import { EbooksPage } from "./pages/EbooksPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OrdersPage } from "./pages/OrdersPage";
@@ -30,6 +31,7 @@ function AdminRoutes() {
         <Route path="/" element={<StatsPage />} />
         <Route path="/ebooks" element={<EbooksPage />} />
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/coupons" element={<CouponsPage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/admins" element={<AdminsPage />} />

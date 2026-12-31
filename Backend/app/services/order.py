@@ -21,6 +21,7 @@ from app.models.enums import AdminAuditAction, OrderStatus
 from app.models.order import Order
 from app.repositories.admin import AdminRepository
 from app.repositories.catalog_cache import CatalogCacheRepository
+from app.repositories.coupon import CouponRepository
 from app.repositories.ebook import EbookRepository
 from app.repositories.order import (
     OrderAdminFilters,
@@ -35,6 +36,11 @@ from app.schemas.order import (
     OrderCreate,
     OrderCreateResponse,
     OrderStatusResponse,
+)
+from app.services.coupon import (
+    COUPON_INVALID_MESSAGE,
+    compute_coupon_pricing,
+    validate_coupon_for_ebook,
 )
 from app.services.payment_provider import (
     PaymentInitiation,
@@ -102,6 +108,7 @@ class OrderService:
         task_batch_size: int,
         webhook_rate_limit_attempts: int = 600,
         webhook_rate_limit_window_seconds: int = 60,
+        coupon_repository: CouponRepository | None = None,
     ) -> None:
         self._order_repository = order_repository
         self._ebook_repository = ebook_repository
@@ -121,6 +128,7 @@ class OrderService:
         self._task_batch_size = task_batch_size
         self._webhook_rate_limit_attempts = webhook_rate_limit_attempts
         self._webhook_rate_limit_window_seconds = webhook_rate_limit_window_seconds
+        self._coupon_repository = coupon_repository
 
     async def create_order(
         self,
@@ -132,7 +140,7 @@ class OrderService:
         if key is not None:
             existing = await self._order_repository.get_by_idempotency_key(key)
             if existing is not None:
-                return self._create_response(existing)
+                return self._create_response(existing, data.coupon_code)
 
         attempts = await self._rate_limit_repository.hit(
             ip,
@@ -141,10 +149,6 @@ class OrderService:
         if attempts > self._rate_limit_attempts:
             raise TooManyRequestsError()
 
-        settings = await self._settings_service.get_settings()
-        if not settings.payments_enabled:
-            raise BadRequestError("Les paiements sont temporairement désactivés.")
-        provider = self._payment_registry.require(self._provider_code)
         ebook = await self._ebook_repository.get_by_slug(
             data.ebook_slug,
             published_only=True,
@@ -152,14 +156,65 @@ class OrderService:
         if ebook is None:
             raise NotFoundError("Ebook introuvable.")
 
+        now = datetime.now(UTC)
+        original_amount = ebook.price
+        discount_amount = 0
+        coupon = None
+        coupon_code: str | None = None
+        if data.coupon_code is not None:
+            if self._coupon_repository is None:
+                raise BadRequestError(COUPON_INVALID_MESSAGE)
+            coupon = await self._coupon_repository.get_by_code(
+                data.coupon_code,
+                for_update=True,
+            )
+            if coupon is None:
+                raise BadRequestError(COUPON_INVALID_MESSAGE)
+            active_uses = await self._coupon_repository.count_active_uses(coupon.id, now)
+            coupon = validate_coupon_for_ebook(coupon, ebook.id, active_uses, now)
+            pricing = compute_coupon_pricing(original_amount, coupon)
+            discount_amount = pricing.discount_amount
+            amount = pricing.total
+            coupon_code = coupon.code
+        else:
+            amount = original_amount
+
+        if amount == 0:
+            existing_free = await self._order_repository.get_paid_free_for_email(
+                ebook.id,
+                str(data.buyer_email),
+            )
+            if existing_free is not None:
+                return self._duplicate_free_response(
+                    existing_free,
+                    original_amount=original_amount,
+                    discount_amount=discount_amount,
+                    coupon_code=coupon_code,
+                    now=now,
+                )
+            provider_code = "free"
+            provider = None
+        else:
+            settings = await self._settings_service.get_settings()
+            if not settings.payments_enabled:
+                raise BadRequestError("Les paiements sont temporairement désactivés.")
+            provider = self._payment_registry.require(self._provider_code)
+            if not data.buyer_phone:
+                raise BadRequestError("Numéro de téléphone obligatoire pour le paiement.")
+            provider.validate_amount(amount)
+            provider_code = provider.code
+
         order = Order(
             buyer_email=str(data.buyer_email),
             buyer_name=data.buyer_name,
             ebook_id=ebook.id,
-            amount=ebook.price,
+            amount=amount,
+            original_amount=original_amount,
+            discount_amount=discount_amount,
+            coupon_id=coupon.id if coupon is not None else None,
             currency="XOF",
             status=OrderStatus.PENDING,
-            provider=provider.code,
+            provider=provider_code,
             idempotency_key=key,
         )
         try:
@@ -170,7 +225,7 @@ class OrderService:
             if key is not None:
                 existing = await self._order_repository.get_by_idempotency_key(key)
                 if existing is not None:
-                    return self._create_response(existing)
+                    return self._create_response(existing, coupon_code)
             raise
 
         logger.info(
@@ -178,13 +233,18 @@ class OrderService:
             extra={
                 "extra_fields": {
                     "order_id": str(created.id),
-                    "provider": provider.code,
+                    "provider": provider_code,
                     "amount": created.amount,
                     "email": mask_email(created.buyer_email),
                 }
             },
         )
 
+        if amount == 0:
+            await self._apply_status(created, OrderStatus.PAID)
+            return self._create_response(created, coupon_code)
+
+        assert provider is not None
         try:
             initiation = await provider.create_payment(
                 created,
@@ -207,7 +267,7 @@ class OrderService:
 
         self._apply_initiation(created, initiation)
         await self._order_repository.commit()
-        return self._create_response(created)
+        return self._create_response(created, coupon_code)
 
     async def get_public_status(self, public_id: UUID) -> OrderStatusResponse:
         order = await self._order_repository.get_by_id(public_id)
@@ -854,11 +914,18 @@ class OrderService:
         order.payment_expires_at = initiation.expires_at
         order.payment_failure_reason = None
 
-    def _create_response(self, order: Order) -> OrderCreateResponse:
+    def _create_response(
+        self,
+        order: Order,
+        coupon_code: str | None = None,
+    ) -> OrderCreateResponse:
         return OrderCreateResponse(
             public_id=order.id,
             status=order.status,
             amount=order.amount,
+            original_amount=order.original_amount or 0,
+            discount_amount=order.discount_amount or 0,
+            coupon_code=coupon_code,
             currency=order.currency,
             provider=order.provider,
             payment_url=order.payment_url,
@@ -866,12 +933,39 @@ class OrderService:
             created_at=order.created_at,
         )
 
+    def _duplicate_free_response(
+        self,
+        order: Order,
+        *,
+        original_amount: int,
+        discount_amount: int,
+        coupon_code: str | None,
+        now: datetime,
+    ) -> OrderCreateResponse:
+        return OrderCreateResponse(
+            public_id=None,
+            status=OrderStatus.PAID,
+            amount=0,
+            original_amount=original_amount,
+            discount_amount=discount_amount,
+            coupon_code=coupon_code,
+            currency=order.currency,
+            provider="free",
+            payment_url=None,
+            payment_expires_at=None,
+            created_at=now,
+            delivery_email=order.buyer_email,
+        )
+
     def _status_response(self, order: Order) -> OrderStatusResponse:
         return OrderStatusResponse(
             public_id=order.id,
             status=order.status,
             amount=order.amount,
+            original_amount=order.original_amount or 0,
+            discount_amount=order.discount_amount or 0,
             currency=order.currency,
+            provider=order.provider,
             payment_url=order.payment_url if order.status is OrderStatus.PENDING else None,
             payment_expires_at=order.payment_expires_at,
             created_at=order.created_at,
@@ -888,6 +982,9 @@ class OrderService:
             ebook_title=row.ebook_title,
             ebook_slug=row.ebook_slug,
             amount=order.amount,
+            original_amount=order.original_amount or 0,
+            discount_amount=order.discount_amount or 0,
+            coupon_code=row.coupon_code,
             currency=order.currency,
             status=order.status,
             provider=order.provider,

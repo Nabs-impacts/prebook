@@ -95,30 +95,53 @@ export interface OrderCreate {
   ebook_slug: string;
   buyer_name: string;
   buyer_email: string;
-  buyer_phone: string;
+  buyer_phone?: string | null;
+  coupon_code?: string | null;
   payment_method?: string | null;
 }
 
 export interface OrderCreateResponse {
-  public_id: string;
+  public_id: string | null;
   status: OrderStatus;
   amount: number;
+  original_amount: number;
+  discount_amount: number;
+  coupon_code: string | null;
   currency: string;
   provider: string;
   payment_url: string | null;
   payment_expires_at: string | null;
   created_at: string;
+  delivery_email: string | null;
 }
 
 export interface OrderStatusResponse {
   public_id: string;
   status: OrderStatus;
   amount: number;
+  original_amount: number;
+  discount_amount: number;
   currency: string;
+  provider: string;
   payment_url: string | null;
   payment_expires_at: string | null;
   created_at: string;
   paid_at: string | null;
+}
+
+export interface CouponValidationRequest {
+  ebook_slug: string;
+  code: string;
+}
+
+export interface CouponValidationResponse {
+  code: string;
+  original: number;
+  discount: number;
+  total: number;
+  original_amount: number;
+  discount_amount: number;
+  currency: string;
 }
 
 export interface DownloadResendRequest {

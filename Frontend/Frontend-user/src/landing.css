@@ -1357,6 +1357,136 @@
   font-size: 0.85rem;
 }
 
+.checkout-alert-success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.checkout-price-breakdown {
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--grey);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.checkout-price-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.checkout-price-original {
+  text-decoration: line-through;
+}
+
+.checkout-price-discount {
+  color: #047857;
+  font-weight: 700;
+}
+
+.checkout-price-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.checkout-price-total strong {
+  font-size: 1rem;
+}
+
+.checkout-promo {
+  margin-bottom: 14px;
+}
+
+.checkout-promo-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.checkout-promo-row {
+  display: flex;
+  gap: 8px;
+}
+
+.checkout-promo-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.checkout-promo-row input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.checkout-promo-apply {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: var(--ink);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkout-promo-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkout-promo-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.checkout-promo-applied code {
+  font: inherit;
+  letter-spacing: 0.04em;
+}
+
+.checkout-promo-remove {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #047857;
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.checkout-promo-error {
+  margin: 6px 0 0;
+  color: #b91c1c;
+  font-size: 0.78rem;
+}
+
 .checkout-field {
   display: flex;
   flex-direction: column;

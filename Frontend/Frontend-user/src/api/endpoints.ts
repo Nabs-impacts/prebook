@@ -1,5 +1,7 @@
 import { apiRequest, apiUrl } from "./client";
 import type {
+  CouponValidationRequest,
+  CouponValidationResponse,
   DownloadResendRequest,
   EbookDetail,
   EbookListResponse,
@@ -81,6 +83,17 @@ export function createOrder(
       "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify(payload),
+  });
+}
+
+export function validateCoupon(
+  payload: CouponValidationRequest,
+  signal?: AbortSignal,
+): Promise<CouponValidationResponse> {
+  return apiRequest<CouponValidationResponse>("/api/v1/coupons/validate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
   });
 }
 

@@ -30,7 +30,8 @@ class OrderCreate(BaseModel):
     ebook_slug: str = Field(min_length=1, max_length=255)
     buyer_name: str = Field(min_length=1, max_length=255)
     buyer_email: EmailStr
-    buyer_phone: str = Field(min_length=8, max_length=24)
+    buyer_phone: str | None = Field(default=None, min_length=8, max_length=24)
+    coupon_code: str | None = Field(default=None, min_length=1, max_length=64)
     payment_method: str | None = Field(default=None, max_length=50)
 
     @field_validator("ebook_slug", "buyer_name")
@@ -40,26 +41,45 @@ class OrderCreate(BaseModel):
 
     @field_validator("buyer_phone")
     @classmethod
-    def validate_phone(cls, value: str) -> str:
+    def validate_phone(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         return normalize_niger_phone(value)
+
+    @field_validator("coupon_code")
+    @classmethod
+    def clean_coupon_code(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip().upper()
+        if not cleaned:
+            raise ValueError("Code promo invalide.")
+        return cleaned
 
 
 class OrderCreateResponse(BaseModel):
-    public_id: UUID
+    public_id: UUID | None
     status: OrderStatus
     amount: int
+    original_amount: int = 0
+    discount_amount: int = 0
+    coupon_code: str | None = None
     currency: str
     provider: str
     payment_url: str | None
     payment_expires_at: datetime | None
     created_at: datetime
+    delivery_email: str | None = None
 
 
 class OrderStatusResponse(BaseModel):
     public_id: UUID
     status: OrderStatus
     amount: int
+    original_amount: int = 0
+    discount_amount: int = 0
     currency: str
+    provider: str = ""
     payment_url: str | None
     payment_expires_at: datetime | None
     created_at: datetime
@@ -74,6 +94,9 @@ class AdminOrderRead(BaseModel):
     ebook_title: str
     ebook_slug: str
     amount: int
+    original_amount: int = 0
+    discount_amount: int = 0
+    coupon_code: str | None = None
     currency: str
     status: OrderStatus
     provider: str

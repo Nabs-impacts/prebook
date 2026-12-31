@@ -5,6 +5,7 @@ import { fetchEbookDetail, fetchEbooks } from "../api/endpoints";
 import { EbookSalesView } from "../components/EbookSalesView";
 import { StandardPage } from "../components/StandardPage";
 import { useSiteSettings } from "../context/SettingsContext";
+import { provisionalLandingContent } from "../content/landing";
 import { formatPrice } from "../lib/format";
 import type { EbookDetail, EbookListItem } from "../types/api";
 
@@ -105,7 +106,9 @@ export function HomePage() {
               <span className="muted">{item.summary}</span>
               <div className="catalog-card-footer">
                 <strong className="catalog-card-price">
-                  {formatPrice(item.price)}
+                  {item.price === 0
+                    ? provisionalLandingContent.pricing.freePriceLabel
+                    : formatPrice(item.price)}
                 </strong>
                 {item.purchases_count !== null &&
                   settings.show_purchases_count && (

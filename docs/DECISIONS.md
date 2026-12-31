@@ -216,3 +216,16 @@ Ce document archive les décisions détaillées du projet. L'état d'avancement 
 - Un statut `failure` ou `no paid` reste une tentative non terminale : la commande demeure `pending` jusqu'à `MONEYFUSION_ORDER_TTL_MINUTES`, avec dernière vérification puis passage à `failed`. La réconciliation périodique applique ce contrôle en conservant l'espacement progressif par commande.
 - Les remboursements Money Fusion restent manuels via l'endpoint admin existant, avec révocation des jetons de téléchargement. La documentation et les points à confirmer figurent dans `docs/MONEYFUSION.md`.
 - La validation de production exige HTTPS pour les URLs Money Fusion, l'URL publique API et le frontend, et les secrets requis conditionnellement au provider actif. Le webhook Money Fusion utilise par défaut une limite généreuse de 600 tentatives par minute et par IP.
+
+
+## Coupons et commandes gratuites
+
+- Les commandes dont le total serveur est nul (`amount=0`, ebook gratuit ou coupon couvrant le prix) sont créées avec `provider="free"`, finalisées immédiatement en `PAID` et ne contactent aucun provider de paiement. Le téléphone n'est pas requis et `payments_enabled` ne bloque pas une commande gratuite.
+- Un anti-doublon gratuit par ebook et email (comparaison insensible à la casse) renvoie `delivery_email` sans exposer l'ancienne commande : `public_id` est nullable dans la réponse, aucune nouvelle commande ni notification n'est créée.
+- Les coupons supportent un pourcentage (1 à 100, arrondi FCFA au plus proche via `(montant * valeur + 50) // 100`) ou un montant fixe, avec portée globale ou limitée à un ebook, dates de validité, activation et quota `max_uses`.
+- `max_uses` compte les commandes `PAID` et `PENDING` non expirées (`payment_expires_at` nul ou futur) ; les commandes `FAILED`/`EXPIRED` libèrent l'utilisation. La création de commande verrouille le coupon avec `SELECT FOR UPDATE` pour sérialiser les quotas.
+- Les réponses d'erreur de coupon invalide, expiré, inactif, hors ebook ou épuisé restent génériques (`Code promo invalide ou expiré.`) pour éviter d'exposer l'état des coupons.
+- La validation publique `POST /api/v1/coupons/validate` est limitée par IP via Redis (10 tentatives par minute par défaut) et renvoie le prix initial, la remise et le total.
+- Les commandes stockent `original_amount` et `discount_amount`, avec backfill de `original_amount = amount` pour l'existant ; les réponses publiques et admin exposent le détail de remise et le code coupon côté admin.
+- Les audits admin `coupon_created`, `coupon_updated` et `coupon_deleted` sont enregistrés. Un coupon déjà référencé par une commande n'est jamais supprimé physiquement : il est désactivé pour conserver l'historique.
+- MoneyFusion ne documente pas de montant minimum dans `docs/MONEYFUSION.md` : aucun minimum n'est inventé pour ce provider (`min_amount` par défaut à 1 pour un total payant) ; iPay Money conserve sa limite existante de 50 XOF et un attribut `min_amount` est disponible pour un futur réglage. Le minimum éventuel MoneyFusion reste à confirmer avec le compte marchand.

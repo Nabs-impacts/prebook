@@ -95,6 +95,8 @@ class Settings(BaseSettings):
     VIDEO_MAX_SIZE_BYTES: int = Field(default=500 * 1024 * 1024, ge=1)
     ORDER_RATE_LIMIT_ATTEMPTS: int = Field(default=10, ge=1)
     ORDER_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
+    COUPON_VALIDATE_RATE_LIMIT_ATTEMPTS: int = Field(default=10, ge=1)
+    COUPON_VALIDATE_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1)
     ORDER_PAYMENT_LINK_MINUTES: int = Field(default=30, ge=1)
     ORDER_RECONCILIATION_MAX_AGE_MINUTES: int = Field(default=120, ge=1)
     ORDER_RECONCILIATION_INTERVAL_MINUTES: int = Field(default=2, ge=1)
