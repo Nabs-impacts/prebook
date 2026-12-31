@@ -206,8 +206,8 @@ export const provisionalLandingContent: LandingContent = {
   },
   hero: {
     titleLines: [
-      [{ text: "T’EN AS MARRE" }],
-      [{ text: "DE " }, { text: "DOUTER", highlight: true }, { text: "," }],
+      [{ text: "TU VIS UNE VIE QUE" }],
+      [{ text: "TU" }, { text: "N'AIMES PAS", highlight: true }, { text: "," }],
       [{ text: "DE NE PAS SAVOIR" }],
       [{ text: "QUOI FAIRE ?", highlight: true }],
     ],
@@ -216,11 +216,11 @@ export const provisionalLandingContent: LandingContent = {
       "celle où tu prendras enfin du plaisir à avancer.",
     ],
     bullets: [
-      { icon: "target", label: "Accessible à tous les âges" },
-      { icon: "brain", label: "Simple à appliquer" },
-      { icon: "zap", label: "Résultats rapides" },
+      { icon: "target", label: "Un seul livre" },
+      { icon: "brain", label: "Droit au but" },
+      { icon: "zap", label: "simple a appliquer" },
     ],
-    ctaLabel: "Trouve ta voie maintenant",
+    ctaLabel: "APPRENDS A VIVRE MAINTENANT",
     freeCtaLabel: "Recevoir mon guide gratuitement",
   },
   path: {
@@ -228,23 +228,23 @@ export const provisionalLandingContent: LandingContent = {
     titleAfter: ", tu sauras :",
     steps: [
       {
-        title: "Identifier rapidement ce qui te correspond.",
+        title: "Reprendre ta vie en mains.",
         value: "25 000 FCFA",
       },
       {
-        title: "Avancer vers tes désirs les plus fous.",
+        title: "Comment tisser les meilleurs liens.",
         value: "15 000 FCFA",
       },
       {
-        title: "Passer à l’action, même sans avoir confiance en toi.",
+        title: "Apprendre a gérer ton temps.",
         value: "10 000 FCFA",
       },
       {
-        title: "Comment faire naître le plaisir.",
+        title: "Comprendre pourquoi tu abandonnes.",
         value: "20 000 FCFA",
       },
       {
-        title: "Reconnaître la bonne voie.",
+        title: "Choisir sa famille.",
         value: "10 000 FCFA",
       },
     ],
@@ -331,7 +331,7 @@ export const provisionalLandingContent: LandingContent = {
   socialProof: {
     title: "Ils ne sont plus perdus",
     countCaptionLines: ["personnes aidées à avancer", "vers leur voie."],
-    countCaption: "personnes aidées à avancer vers leur voie.",
+    countCaption: "Personnes aidées.",
     previousLabel: "Avis précédent",
     nextLabel: "Avis suivant",
     slideLabelTemplate: "Témoignage {index} sur {total}",
@@ -428,7 +428,7 @@ export const provisionalLandingContent: LandingContent = {
         { text: "être discipliné sans même le vouloir.", emphasis: true },
       ],
     ],
-    ctaLabel: "Trouve ta voie maintenant",
+    ctaLabel: "APPRENDS A VIVRE MAINTENANT",
     freeCtaLabel: "Recevoir mon guide gratuitement",
   },
   faq: {
@@ -472,7 +472,7 @@ export const provisionalLandingContent: LandingContent = {
       {
         question: "Je paie une seule fois ?",
         answer:
-          "Oui. Paiement unique, pas d’abonnement. Tu gardes ton guide à vie.",
+          "Oui. Paiement unique, pas d’abonnement. Tu gardes ton ebook à vie.",
       },
       {
         question: "Comment on y a accès ?",
@@ -482,7 +482,7 @@ export const provisionalLandingContent: LandingContent = {
       {
         question: "C’est quel format ?",
         answer:
-          "Un guide PDF personnalisé à ton nom, clair et structuré, lisible sur téléphone, tablette ou ordinateur, avec le plan d’action et les exercices pratiques.",
+          "Un guide PDF personnalisé, clair et structuré, lisible sur téléphone, tablette ou ordinateur, avec le plan d’action et les conseils pratiques.",
       },
     ],
   },
