@@ -1,20 +1,41 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { useSiteSettings } from "../context/SettingsContext";
 import { provisionalLandingContent } from "../content/landing";
 import { useEbookSeo } from "../hooks/useEbookSeo";
 import type { EbookDetail } from "../types/api";
-import { BonusSection } from "./landing/BonusSection";
 import { CheckoutDialog } from "./landing/CheckoutDialog";
-import { FaqSection } from "./landing/FaqSection";
 import { HeroSection } from "./landing/HeroSection";
-import { LandingFooter } from "./landing/LandingFooter";
-import { PathSection } from "./landing/PathSection";
-import { PricingSection } from "./landing/PricingSection";
 import { RevealBlock } from "./landing/RevealBlock";
 import { SalesHeader } from "./landing/SalesHeader";
-import { SocialProofSection } from "./landing/SocialProofSection";
 import { StickyBuyBar } from "./landing/StickyBuyBar";
-import { StrongMessageSection } from "./landing/StrongMessageSection";
+
+const PathSection = lazy(() =>
+  import("./landing/PathSection").then((m) => ({ default: m.PathSection })),
+);
+const BonusSection = lazy(() =>
+  import("./landing/BonusSection").then((m) => ({ default: m.BonusSection })),
+);
+const PricingSection = lazy(() =>
+  import("./landing/PricingSection").then((m) => ({
+    default: m.PricingSection,
+  })),
+);
+const SocialProofSection = lazy(() =>
+  import("./landing/SocialProofSection").then((m) => ({
+    default: m.SocialProofSection,
+  })),
+);
+const StrongMessageSection = lazy(() =>
+  import("./landing/StrongMessageSection").then((m) => ({
+    default: m.StrongMessageSection,
+  })),
+);
+const FaqSection = lazy(() =>
+  import("./landing/FaqSection").then((m) => ({ default: m.FaqSection })),
+);
+const LandingFooter = lazy(() =>
+  import("./landing/LandingFooter").then((m) => ({ default: m.LandingFooter })),
+);
 
 interface EbookSalesViewProps {
   ebook: EbookDetail;
@@ -39,57 +60,52 @@ export function EbookSalesView({ ebook }: EbookSalesViewProps) {
 
   return (
     <div className="landing">
-      <SalesHeader
-        creator={content.creator}
-        ctaLabel={
-          isFree
-            ? content.hero.freeHeaderCtaLabel
-            : content.hero.headerCtaLabel
-        }
-      />
+      <SalesHeader creator={content.creator} />
 
       <main className="landing-main">
         <div className="landing-column">
           <HeroSection hero={content.hero} ebook={ebook} isFree={isFree} />
-          <div className="gridsec">
-            <PathSection path={content.path} productName={productName} />
+          <Suspense fallback={null}>
+            <div className="gridsec">
+              <PathSection path={content.path} productName={productName} />
+              <RevealBlock>
+                <BonusSection bonuses={content.bonuses} />
+              </RevealBlock>
+            </div>
             <RevealBlock>
-              <BonusSection bonuses={content.bonuses} />
+              <PricingSection
+                pricing={content.pricing}
+                price={ebook.price}
+                brandMark={content.product.brandMark}
+                productName={productName}
+                paymentsEnabled={settings.payments_enabled}
+                onBuy={openCheckout}
+                isFree={isFree}
+              />
             </RevealBlock>
-          </div>
-          <RevealBlock>
-            <PricingSection
-              pricing={content.pricing}
-              price={ebook.price}
-              brandMark={content.product.brandMark}
-              productName={productName}
-              paymentsEnabled={settings.payments_enabled}
-              onBuy={openCheckout}
-              isFree={isFree}
+            <RevealBlock>
+              <SocialProofSection
+                socialProof={content.socialProof}
+                purchasesCount={ebook.purchases_count}
+                showPurchasesCount={settings.show_purchases_count}
+                ebookSlug={ebook.slug}
+                showReviewsCount={settings.show_reviews_count}
+              />
+            </RevealBlock>
+            <RevealBlock>
+              <StrongMessageSection
+                message={content.strongMessage}
+                isFree={isFree}
+              />
+            </RevealBlock>
+            <RevealBlock>
+              <FaqSection faq={content.faq} />
+            </RevealBlock>
+            <LandingFooter
+              footer={content.footer}
+              creatorName={content.creator.name}
             />
-          </RevealBlock>
-          <RevealBlock>
-            <SocialProofSection
-              socialProof={content.socialProof}
-              purchasesCount={ebook.purchases_count}
-              showPurchasesCount={settings.show_purchases_count}
-              ebookSlug={ebook.slug}
-              showReviewsCount={settings.show_reviews_count}
-            />
-          </RevealBlock>
-          <RevealBlock>
-            <StrongMessageSection
-              message={content.strongMessage}
-              isFree={isFree}
-            />
-          </RevealBlock>
-          <RevealBlock>
-            <FaqSection faq={content.faq} />
-          </RevealBlock>
-          <LandingFooter
-            footer={content.footer}
-            creatorName={content.creator.name}
-          />
+          </Suspense>
         </div>
       </main>
 

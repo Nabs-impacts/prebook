@@ -307,6 +307,9 @@
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .buy-button {
@@ -620,6 +623,14 @@
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bonus-title svg {
+  color: var(--ink);
+  flex: 0 0 auto;
 }
 
 .bonus-description {
@@ -632,6 +643,13 @@
 .rich-strong {
   color: var(--ink);
   font-weight: 800;
+}
+
+.rich-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 6px;
+  color: var(--ink);
 }
 
 .pricing-section {
@@ -749,6 +767,10 @@
   font-weight: 600;
   font-size: 14px;
   color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .pricing-urgency {
@@ -912,9 +934,14 @@
 .testimonial-stars {
   flex: 0 0 auto;
   color: #f5a623;
-  font-size: 14px;
-  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   line-height: 1;
+}
+
+.testimonial-stars .star-empty {
+  color: #d7dbe0;
 }
 
 .testimonial-body {
@@ -1043,9 +1070,14 @@
 
 .rv-stars {
   color: #ffc20e;
-  font-size: 13px;
-  letter-spacing: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   line-height: 1;
+}
+
+.rv-stars .star-empty {
+  color: #d7dbe0;
 }
 
 .more-btn {

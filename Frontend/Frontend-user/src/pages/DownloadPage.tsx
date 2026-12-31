@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { downloadEndpointUrl } from "../api/endpoints";
 
@@ -23,7 +24,8 @@ export function DownloadPage() {
       </p>
       <div className="section-stack" style={{ gap: 12 }}>
         <a href={downloadEndpointUrl(token)} className="btn btn-primary">
-          Télécharger le PDF →
+          Télécharger le PDF
+          <ArrowRight size={16} aria-hidden="true" />
         </a>
         <Link to="/downloads/resend" className="btn btn-outline">
           Lien expiré ? Recevoir un nouveau lien

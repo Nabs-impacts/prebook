@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import { resendDownloadLink } from "../api/endpoints";
@@ -34,7 +35,7 @@ export function ResendDownloadPage() {
 
   return (
     <section className="card">
-      <h1 className="title-xl">Retrouver mon achat</h1>
+      <h1 className="title-xl">Retrouver mon lien</h1>
       <p className="summary">
         Entre ton identifiant de commande et ton email d’achat pour recevoir un
         nouveau lien de téléchargement.
@@ -71,7 +72,8 @@ export function ResendDownloadPage() {
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Envoi..." : "Recevoir mon lien →"}
+          {submitting ? "Envoi..." : "Recevoir mon lien"}
+          {!submitting ? <ArrowRight size={16} aria-hidden="true" /> : null}
         </button>
       </form>
     </section>

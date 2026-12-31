@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
+import { Star } from "lucide-react";
 import type { LandingTestimonial } from "../../content/landing";
 
 interface TestimonialCarouselProps {
@@ -220,8 +221,21 @@ export function TestimonialCarousel({
                       className="testimonial-stars"
                       aria-label={`${safeRating} sur 5`}
                     >
-                      {"★".repeat(safeRating)}
-                      {"☆".repeat(5 - safeRating)}
+                      {Array.from({ length: 5 }, (_, starIndex) => (
+                        <Star
+                          key={starIndex}
+                          size={14}
+                          aria-hidden="true"
+                          fill={
+                            starIndex < safeRating ? "currentColor" : "none"
+                          }
+                          className={
+                            starIndex < safeRating
+                              ? "star-filled"
+                              : "star-empty"
+                          }
+                        />
+                      ))}
                     </div>
                   </div>
                   <div className="testimonial-body">

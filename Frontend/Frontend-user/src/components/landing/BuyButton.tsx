@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react";
+
 interface BuyButtonProps {
   label: string;
   onClick: () => void;
@@ -20,7 +22,7 @@ export function BuyButton({
     <button type="button" className={classes} onClick={onClick} disabled={disabled}>
       <span>{label}</span>
       <span aria-hidden="true" className="buy-button-arrow">
-        →
+        <ArrowRight size={18} />
       </span>
     </button>
   );

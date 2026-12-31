@@ -1,6 +1,7 @@
 export interface TextRun {
   text: string;
   emphasis?: boolean;
+  icon?: "scale";
 }
 
 export interface TitleRun {
@@ -23,14 +24,17 @@ export interface LandingProduct {
   brandMark: string;
 }
 
+export interface LandingBullet {
+  icon: "target" | "brain" | "zap";
+  label: string;
+}
+
 export interface LandingHero {
   titleLines: TitleLine[];
   subtitleLines: string[];
-  bullets: string[];
+  bullets: LandingBullet[];
   ctaLabel: string;
-  headerCtaLabel: string;
   freeCtaLabel: string;
-  freeHeaderCtaLabel: string;
 }
 
 export interface LandingPathStep {
@@ -45,7 +49,7 @@ export interface LandingPath {
 }
 
 export interface LandingBonus {
-  emoji: string;
+  icon: "map" | "flask";
   title: string;
   description: TextRun[];
   value: string;
@@ -212,14 +216,12 @@ export const provisionalLandingContent: LandingContent = {
       "celle où tu prendras enfin du plaisir à avancer.",
     ],
     bullets: [
-      "🎯 Accessible à tous les âges",
-      "🧠 Simple à appliquer",
-      "⚡ Résultats rapides",
+      { icon: "target", label: "Accessible à tous les âges" },
+      { icon: "brain", label: "Simple à appliquer" },
+      { icon: "zap", label: "Résultats rapides" },
     ],
     ctaLabel: "Trouve ta voie maintenant",
-    headerCtaLabel: "Trouver ma voie",
     freeCtaLabel: "Recevoir mon guide gratuitement",
-    freeHeaderCtaLabel: "Recevoir gratuitement",
   },
   path: {
     titleBefore: "Dans",
@@ -251,7 +253,7 @@ export const provisionalLandingContent: LandingContent = {
     title: "Tu reçois aussi",
     items: [
       {
-        emoji: "🗺️",
+        icon: "map",
         title: "Un plan d’action",
         description: [
           { text: "Un plan clair pour sortir du doute et trouver ta voie " },
@@ -260,7 +262,7 @@ export const provisionalLandingContent: LandingContent = {
         value: "20 000 FCFA",
       },
       {
-        emoji: "🔬",
+        icon: "flask",
         title: "Le protocole",
         description: [
           { text: "6 activités qui te permettront d’en savoir plus sur toi, " },
@@ -419,8 +421,7 @@ export const provisionalLandingContent: LandingContent = {
         { text: "comme un sacrifice.", emphasis: true },
       ],
       [
-        { text: "⚖️ " },
-        { text: "Tu as le choix :", emphasis: true },
+        { text: "Tu as le choix :", emphasis: true, icon: "scale" },
         {
           text: " te forcer dans une voie qui n’est pas la tienne, ou la choisir correctement et ",
         },
@@ -487,7 +488,7 @@ export const provisionalLandingContent: LandingContent = {
   },
   footer: {
     links: [
-      { label: "Mon achat", href: "/downloads/resend" },
+      { label: "Retrouver mon lien", href: "/downloads/resend" },
       { label: "Mentions légales", href: "/mentions-legales" },
       { label: "CGV", href: "/cgv" },
     ],

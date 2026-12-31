@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { LandingStrongMessage } from "../../content/landing";
 import { Highlight } from "./Highlight";
 import { RichText } from "./RichText";
@@ -45,7 +46,7 @@ export function StrongMessageSection({
       <a href={ctaHref} className="buy-button">
         <span>{isFree ? message.freeCtaLabel : message.ctaLabel}</span>
         <span aria-hidden="true" className="buy-button-arrow">
-          →
+          <ArrowRight size={18} />
         </span>
       </a>
     </section>

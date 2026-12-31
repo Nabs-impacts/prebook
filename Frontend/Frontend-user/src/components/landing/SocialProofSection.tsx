@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Star } from "lucide-react";
 import { ApiError } from "../../api/client";
 import { createEbookReview, fetchEbookReviews } from "../../api/endpoints";
 import type { LandingSocialProof } from "../../content/landing";
@@ -138,19 +139,41 @@ export function SocialProofSection({
         <div className="reviews-wrap">
           {reviews.length > 0 ? (
             <div className="reviews-list">
-              {reviews.map((review) => (
+              {reviews.map((review) => {
+                const clampedRating = Math.max(1, Math.min(5, review.rating));
+                return (
                 <article className="rv" key={review.id}>
                   <p className="rv-text">
                     {review.comment || "Avis vérifié."}
                   </p>
                   <div className="rv-meta">
                     <span>{review.author_name}</span>
-                    <span className="rv-stars" aria-label={`${review.rating} sur 5`}>
-                      {"★".repeat(Math.max(1, Math.min(5, review.rating)))}
+                    <span
+                      className="rv-stars"
+                      aria-label={`${clampedRating} sur 5`}
+                    >
+                      {Array.from({ length: 5 }, (_, starIndex) => (
+                        <Star
+                          key={starIndex}
+                          size={13}
+                          aria-hidden="true"
+                          fill={
+                            starIndex < clampedRating
+                              ? "currentColor"
+                              : "none"
+                          }
+                          className={
+                            starIndex < clampedRating
+                              ? "star-filled"
+                              : "star-empty"
+                          }
+                        />
+                      ))}
                     </span>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : null}
 

@@ -28,7 +28,7 @@ export function SimpleHeader() {
           </div>
         </Link>
         <Link to="/downloads/resend" className="header-cta">
-          Retrouver mon achat
+          Retrouver mon lien
         </Link>
       </div>
     </header>

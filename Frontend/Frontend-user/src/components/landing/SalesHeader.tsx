@@ -1,10 +1,5 @@
+import { Link } from "react-router-dom";
 import type { LandingCreator } from "../../content/landing";
-
-interface SalesHeaderProps {
-  creator: LandingCreator;
-  ctaLabel: string;
-  ctaHref?: string;
-}
 
 export function VerifiedBadge() {
   return (
@@ -32,11 +27,7 @@ export function VerifiedBadge() {
   );
 }
 
-export function SalesHeader({
-  creator,
-  ctaLabel,
-  ctaHref = "#prix",
-}: SalesHeaderProps) {
+export function SalesHeader({ creator }: { creator: LandingCreator }) {
   return (
     <header className="sales-header">
       <div className="sales-header-inner">
@@ -59,9 +50,9 @@ export function SalesHeader({
             ) : null}
           </div>
         </a>
-        <a href={ctaHref} className="header-cta">
-          {ctaLabel}
-        </a>
+        <Link to="/downloads/resend" className="header-cta">
+          Retrouver mon lien
+        </Link>
       </div>
     </header>
   );

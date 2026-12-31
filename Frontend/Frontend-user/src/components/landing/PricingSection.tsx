@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { LandingPricing } from "../../content/landing";
 import { formatPrice } from "../../lib/format";
 import { BuyButton } from "./BuyButton";
@@ -90,7 +91,7 @@ export function PricingSection({
 
         {!isFree && pricing.guarantee ? (
           <p className="pricing-guarantee">
-            <span aria-hidden="true">✓</span> {pricing.guarantee}
+            <Check size={15} aria-hidden="true" /> {pricing.guarantee}
           </p>
         ) : null}
 

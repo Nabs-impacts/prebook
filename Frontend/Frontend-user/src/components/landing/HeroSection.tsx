@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ArrowRight, Brain, Target, Zap } from "lucide-react";
 import type { LandingHero } from "../../content/landing";
 import type { EbookDetail } from "../../types/api";
 import { Highlight } from "./Highlight";
@@ -9,6 +10,12 @@ interface HeroSectionProps {
   ebook: EbookDetail;
   isFree?: boolean;
 }
+
+const BULLET_ICONS = {
+  target: Target,
+  brain: Brain,
+  zap: Zap,
+} as const;
 
 export function HeroSection({ hero, ebook, isFree = false }: HeroSectionProps) {
   return (
@@ -39,17 +46,20 @@ export function HeroSection({ hero, ebook, isFree = false }: HeroSectionProps) {
       <VideoPreview ebook={ebook} />
 
       <div className="hero-bullets">
-        {hero.bullets.map((bullet, index) => (
-          <span className="hero-bullet" key={`bullet-${index}`}>
-            {bullet}
-          </span>
-        ))}
+        {hero.bullets.map((bullet) => {
+          const Icon = BULLET_ICONS[bullet.icon];
+          return (
+            <span className="hero-bullet" key={bullet.label}>
+              <Icon size={15} aria-hidden="true" /> {bullet.label}
+            </span>
+          );
+        })}
       </div>
 
       <a href="#prix" id="hero-cta" className="buy-button hero-cta">
         <span>{isFree ? hero.freeCtaLabel : hero.ctaLabel}</span>
         <span aria-hidden="true" className="buy-button-arrow">
-          →
+          <ArrowRight size={18} />
         </span>
       </a>
     </section>

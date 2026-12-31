@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
@@ -315,7 +316,8 @@ export function OrderStatusPage() {
                 rel="noopener noreferrer"
                 className="btn btn-primary"
               >
-                Procéder au paiement →
+                Procéder au paiement
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
             ) : null}
             <button
@@ -400,7 +402,10 @@ export function OrderStatusPage() {
                 className="btn btn-primary"
                 disabled={resendSending}
               >
-                {resendSending ? "Envoi..." : "Renvoyer mon lien →"}
+                {resendSending ? "Envoi..." : "Renvoyer mon lien"}
+                {!resendSending ? (
+                  <ArrowRight size={16} aria-hidden="true" />
+                ) : null}
               </button>
             </form>
           </div>
@@ -426,7 +431,8 @@ export function OrderStatusPage() {
                 "Cette commande a été remboursée et les téléchargements ont été révoqués."}
             </div>
             <Link to="/" className="btn btn-primary">
-              Retourner à la page de vente →
+              Retourner à la page de vente
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         )}

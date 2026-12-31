@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 
 interface StickyBuyBarProps {
   label: string;
@@ -47,7 +48,7 @@ export function StickyBuyBar({
       <a href={href} className="buy-button" tabIndex={shown ? undefined : -1}>
         <span>{label}</span>
         <span aria-hidden="true" className="buy-button-arrow">
-          →
+          <ArrowRight size={18} />
         </span>
       </a>
     </div>

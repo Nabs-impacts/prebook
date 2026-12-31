@@ -6,6 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { createOrder, validateCoupon } from "../../api/endpoints";
@@ -423,7 +424,7 @@ export function CheckoutDialog({
           >
             <span>{submitting ? submittingLabel : submitLabel}</span>
             <span aria-hidden="true" className="buy-button-arrow">
-              →
+              <ArrowRight size={18} />
             </span>
           </button>
         </form>
