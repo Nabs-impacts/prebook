@@ -54,7 +54,20 @@ class DeliveryTokenService:
             ebook_title=ebook.title,
             download_url=self.download_url(token),
         )
-        await self._email_sender.send_delivery_email(message)
+        try:
+            await self._email_sender.send_delivery_email(message)
+        except Exception as error:
+            logger.error(
+                "delivery_email_failed",
+                extra={
+                    "extra_fields": {
+                        "order_id": str(order.id),
+                        "email": mask_email(order.buyer_email),
+                        "error": type(error).__name__,
+                    }
+                },
+            )
+            raise
         logger.info(
             "delivery_email_sent",
             extra={

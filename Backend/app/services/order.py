@@ -1,5 +1,6 @@
 import json
 import logging
+import secrets
 from datetime import UTC, datetime, timedelta
 from math import ceil
 from typing import Any
@@ -16,8 +17,9 @@ from app.core.errors import (
     TooManyRequestsError,
 )
 from app.core.request import client_ip
+from app.core.security import hash_token
 from app.core.text import mask_email
-from app.models.enums import AdminAuditAction, OrderStatus
+from app.models.enums import AdminAuditAction, FulfillmentStatus, OrderStatus
 from app.models.order import Order
 from app.repositories.admin import AdminRepository
 from app.repositories.catalog_cache import CatalogCacheRepository
@@ -54,6 +56,9 @@ from app.services.settings import SettingsService
 from app.tasks.queue import TaskQueue
 
 logger = logging.getLogger("prebook.orders")
+
+ORDER_CLAIM_TOKEN_TTL = timedelta(minutes=30)
+FULFILLMENT_STALE_MINUTES = 30
 
 ALLOWED_TRANSITIONS: dict[OrderStatus, frozenset[OrderStatus]] = {
     OrderStatus.PENDING: frozenset(
@@ -204,6 +209,7 @@ class OrderService:
             provider.validate_amount(amount)
             provider_code = provider.code
 
+        claim_token = secrets.token_urlsafe(32)
         order = Order(
             buyer_email=str(data.buyer_email),
             buyer_name=data.buyer_name,
@@ -216,6 +222,8 @@ class OrderService:
             status=OrderStatus.PENDING,
             provider=provider_code,
             idempotency_key=key,
+            claim_token_hash=hash_token(claim_token),
+            claim_token_expires_at=now + ORDER_CLAIM_TOKEN_TTL,
         )
         try:
             created = await self._order_repository.create(order)
@@ -242,7 +250,7 @@ class OrderService:
 
         if amount == 0:
             await self._apply_status(created, OrderStatus.PAID)
-            return self._create_response(created, coupon_code)
+            return self._create_response(created, coupon_code, claim_token=claim_token)
 
         assert provider is not None
         try:
@@ -267,7 +275,7 @@ class OrderService:
 
         self._apply_initiation(created, initiation)
         await self._order_repository.commit()
-        return self._create_response(created, coupon_code)
+        return self._create_response(created, coupon_code, claim_token=claim_token)
 
     async def get_public_status(self, public_id: UUID) -> OrderStatusResponse:
         order = await self._order_repository.get_by_id(public_id)
@@ -559,6 +567,12 @@ class OrderService:
         for order in expired:
             if await self._reconcile_order(order, final=True):
                 changed += 1
+        stale_before = now - timedelta(minutes=FULFILLMENT_STALE_MINUTES)
+        for order in await self._order_repository.list_fulfillment_stale(
+            stale_before,
+            self._task_batch_size,
+        ):
+            await self._task_queue.enqueue_fulfill_order(order.id)
         return changed
 
     async def _refresh_expired_link(self, order: Order) -> None:
@@ -918,6 +932,7 @@ class OrderService:
         self,
         order: Order,
         coupon_code: str | None = None,
+        claim_token: str | None = None,
     ) -> OrderCreateResponse:
         return OrderCreateResponse(
             public_id=order.id,
@@ -931,6 +946,7 @@ class OrderService:
             payment_url=order.payment_url,
             payment_expires_at=order.payment_expires_at,
             created_at=order.created_at,
+            claim_token=claim_token,
         )
 
     def _duplicate_free_response(
@@ -970,6 +986,7 @@ class OrderService:
             payment_expires_at=order.payment_expires_at,
             created_at=order.created_at,
             paid_at=order.paid_at,
+            fulfillment_status=order.fulfillment_status or FulfillmentStatus.PENDING,
         )
 
     def _admin_read(self, row: OrderAdminRow) -> AdminOrderRead:
@@ -996,4 +1013,5 @@ class OrderService:
             net_amount=order.net_amount,
             paid_at=order.paid_at,
             created_at=order.created_at,
+            fulfillment_status=order.fulfillment_status or FulfillmentStatus.PENDING,
         )

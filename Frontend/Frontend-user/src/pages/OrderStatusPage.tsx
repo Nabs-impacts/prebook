@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
-import { fetchOrderStatus, resendDownloadLink } from "../api/endpoints";
+import {
+  claimOrderDownload,
+  fetchOrderStatus,
+  resendDownloadLink,
+} from "../api/endpoints";
 import { provisionalLandingContent } from "../content/landing";
 import { formatDateTime, formatPrice } from "../lib/format";
 import type {
@@ -14,6 +18,13 @@ interface OrderLocationState {
   order?: OrderCreateResponse;
   buyerEmail?: string;
   ebookTitle?: string;
+}
+
+interface StoredOrderInfo {
+  email?: string;
+  ebookTitle?: string;
+  claimToken?: string;
+  claimed?: boolean;
 }
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
@@ -46,28 +57,37 @@ export function OrderStatusPage() {
       payment_expires_at: routeState.order.payment_expires_at,
       created_at: routeState.order.created_at,
       paid_at: null,
+      fulfillment_status: "pending",
     };
   });
   const [loading, setLoading] = useState(!routeState?.order);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const storedOrder = (() => {
+    if (!publicId) {
+      return null;
+    }
+    const saved = sessionStorage.getItem(`ebook_order_${publicId}`);
+    if (!saved) {
+      return null;
+    }
+    try {
+      return JSON.parse(saved) as StoredOrderInfo;
+    } catch {
+      return null;
+    }
+  })();
+  const claimToken = storedOrder?.claimToken ?? null;
+  const [claimed, setClaimed] = useState(() => storedOrder?.claimed === true);
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
+
   const [resendEmail, setResendEmail] = useState(() => {
     if (routeState?.buyerEmail) {
       return routeState.buyerEmail;
     }
-    if (publicId) {
-      const saved = sessionStorage.getItem(`ebook_order_${publicId}`);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved) as { email?: string };
-          return parsed.email ?? "";
-        } catch {
-          return "";
-        }
-      }
-    }
-    return "";
+    return storedOrder?.email ?? "";
   });
   const [resendSending, setResendSending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -113,14 +133,57 @@ export function OrderStatusPage() {
   }, [hasInitialOrder, loadStatus]);
 
   useEffect(() => {
-    if (!order || order.status !== "pending") {
+    const awaitingFulfillment =
+      order?.status === "paid" &&
+      order.fulfillment_status !== "done" &&
+      Boolean(claimToken) &&
+      !claimed;
+    if (order?.status !== "pending" && !awaitingFulfillment) {
       return;
     }
     const timer = window.setInterval(() => {
       void loadStatus(true);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [order, loadStatus]);
+  }, [order, claimToken, claimed, loadStatus]);
+
+  function persistClaimState(nextClaimed: boolean) {
+    setClaimed(nextClaimed);
+    if (!publicId) {
+      return;
+    }
+    const saved = sessionStorage.getItem(`ebook_order_${publicId}`);
+    const current: StoredOrderInfo = saved
+      ? (JSON.parse(saved) as StoredOrderInfo)
+      : {};
+    sessionStorage.setItem(
+      `ebook_order_${publicId}`,
+      JSON.stringify({ ...current, claimed: nextClaimed }),
+    );
+  }
+
+  async function handleClaimDownload() {
+    if (!publicId || !claimToken || claiming) {
+      return;
+    }
+    setClaiming(true);
+    setClaimError(null);
+    try {
+      const response = await claimOrderDownload(publicId, claimToken);
+      persistClaimState(true);
+      window.location.assign(response.download_url);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        persistClaimState(true);
+      } else if (err instanceof ApiError) {
+        setClaimError(err.message);
+      } else {
+        setClaimError("Impossible de préparer le téléchargement.");
+      }
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   async function handleResend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -273,6 +336,31 @@ export function OrderStatusPage() {
                 ? provisionalLandingContent.checkout.freeSuccessMessage
                 : "Paiement reçu ! Ton PDF personnalisé est prêt et ton lien de téléchargement est envoyé par email."}
             </div>
+
+            {claimToken &&
+              (claimed ? (
+                <p className="muted" style={{ margin: "0 0 16px" }}>
+                  Déjà téléchargé, utilise le lien reçu par email.
+                </p>
+              ) : (
+                <div style={{ marginBottom: 16 }}>
+                  {claimError && (
+                    <div className="alert alert-error">{claimError}</div>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={
+                      claiming || order.fulfillment_status !== "done"
+                    }
+                    onClick={() => void handleClaimDownload()}
+                  >
+                    {order.fulfillment_status !== "done" || claiming
+                      ? "Préparation..."
+                      : "Télécharger mon guide"}
+                  </button>
+                </div>
+              ))}
 
             <h2
               style={{

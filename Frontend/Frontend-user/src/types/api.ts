@@ -113,7 +113,10 @@ export interface OrderCreateResponse {
   payment_expires_at: string | null;
   created_at: string;
   delivery_email: string | null;
+  claim_token: string | null;
 }
+
+export type FulfillmentStatus = "pending" | "done" | "failed";
 
 export interface OrderStatusResponse {
   public_id: string;
@@ -127,6 +130,11 @@ export interface OrderStatusResponse {
   payment_expires_at: string | null;
   created_at: string;
   paid_at: string | null;
+  fulfillment_status: FulfillmentStatus;
+}
+
+export interface OrderClaimResponse {
+  download_url: string;
 }
 
 export interface CouponValidationRequest {

@@ -105,7 +105,10 @@ async def fulfill_order(ctx: dict[str, Any], order_id: str) -> None:
         )
         if job_try >= FULFILLMENT_MAX_TRIES:
             async with fulfillment_service() as service:
-                await service.mark_failed(parsed_id, type(error).__name__)
+                await service.mark_failed(
+                    parsed_id,
+                    f"{type(error).__name__}: {error}",
+                )
             return
         raise Retry(defer=fulfillment_backoff_seconds(job_try)) from error
 

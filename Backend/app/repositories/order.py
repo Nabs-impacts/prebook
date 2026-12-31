@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.coupon import Coupon
 from app.models.download_token import DownloadToken
 from app.models.ebook import Ebook
-from app.models.enums import OrderStatus
+from app.models.enums import FulfillmentStatus, OrderStatus
 from app.models.order import Order
 
 
@@ -127,6 +127,21 @@ class OrderRepository:
                 Order.created_at >= cutoff,
             )
             .order_by(Order.created_at.asc())
+            .limit(limit)
+        )
+        result = await self._session.scalars(statement)
+        return list(result)
+
+    async def list_fulfillment_stale(self, cutoff: datetime, limit: int) -> list[Order]:
+        statement = (
+            select(Order)
+            .where(
+                Order.status == OrderStatus.PAID,
+                Order.fulfillment_status == FulfillmentStatus.PENDING,
+                Order.paid_at.is_not(None),
+                Order.paid_at < cutoff,
+            )
+            .order_by(Order.paid_at.asc())
             .limit(limit)
         )
         result = await self._session.scalars(statement)

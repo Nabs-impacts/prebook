@@ -157,6 +157,8 @@ export type OrderStatus =
   | "expired"
   | "manual_review";
 
+export type FulfillmentStatus = "pending" | "done" | "failed";
+
 export interface AdminOrderRead {
   id: string;
   buyer_name: string;
@@ -179,6 +181,7 @@ export interface AdminOrderRead {
   net_amount: number | null;
   paid_at: string | null;
   created_at: string;
+  fulfillment_status: FulfillmentStatus;
 }
 
 export interface AdminOrderListResponse {

@@ -102,6 +102,15 @@ class Order(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     payment_method_used: Mapped[str | None] = mapped_column(String(50), nullable=True)
     net_amount: Mapped[int | None] = mapped_column(Integer, nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    claim_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    claim_token_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    claim_token_used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     fulfillment_status: Mapped[FulfillmentStatus] = mapped_column(
         Enum(
             FulfillmentStatus,

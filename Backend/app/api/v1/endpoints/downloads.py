@@ -85,6 +85,22 @@ async def regenerate_order_download(
     return await service.regenerate(actor.id, order_id, client_ip(request))
 
 
+@admin_router.post(
+    "/{order_id}/resend-delivery",
+    response_model=GenericMessageResponse,
+)
+async def resend_order_delivery(
+    order_id: UUID,
+    request: Request,
+    actor: RequireAdminDep,
+    service: DownloadServiceDep,
+) -> GenericMessageResponse:
+    await service.admin_resend_delivery(actor.id, order_id, client_ip(request))
+    return GenericMessageResponse(
+        message="Si la commande est éligible, la livraison a été renvoyée."
+    )
+
+
 @admin_router.post("/{order_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
 async def revoke_order_downloads(
     order_id: UUID,

@@ -6,6 +6,7 @@ import type {
   EbookDetail,
   EbookListResponse,
   GenericMessageResponse,
+  OrderClaimResponse,
   OrderCreate,
   OrderCreateResponse,
   OrderStatusResponse,
@@ -104,6 +105,19 @@ export function fetchOrderStatus(
   return apiRequest<OrderStatusResponse>(
     `/api/v1/orders/${encodeURIComponent(publicId)}/status`,
     { signal },
+  );
+}
+
+export function claimOrderDownload(
+  publicId: string,
+  token: string,
+): Promise<OrderClaimResponse> {
+  return apiRequest<OrderClaimResponse>(
+    `/api/v1/orders/${encodeURIComponent(publicId)}/claim-download`,
+    {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    },
   );
 }
 

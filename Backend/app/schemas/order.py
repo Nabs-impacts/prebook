@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.models.enums import OrderStatus
+from app.models.enums import FulfillmentStatus, OrderStatus
 
 PHONE_SEPARATORS_PATTERN = re.compile(r"[\s.\-()]+")
 
@@ -70,6 +70,7 @@ class OrderCreateResponse(BaseModel):
     payment_expires_at: datetime | None
     created_at: datetime
     delivery_email: str | None = None
+    claim_token: str | None = None
 
 
 class OrderStatusResponse(BaseModel):
@@ -84,6 +85,17 @@ class OrderStatusResponse(BaseModel):
     payment_expires_at: datetime | None
     created_at: datetime
     paid_at: datetime | None
+    fulfillment_status: FulfillmentStatus
+
+
+class OrderClaimRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    token: str = Field(min_length=10, max_length=200)
+
+
+class OrderClaimResponse(BaseModel):
+    download_url: str
 
 
 class AdminOrderRead(BaseModel):
@@ -108,6 +120,7 @@ class AdminOrderRead(BaseModel):
     net_amount: int | None = None
     paid_at: datetime | None
     created_at: datetime
+    fulfillment_status: FulfillmentStatus
 
 
 class AdminOrderListResponse(BaseModel):

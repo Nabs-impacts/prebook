@@ -389,6 +389,13 @@ export function regenerateOrderDownload(
   );
 }
 
+export function resendAdminDelivery(orderId: string): Promise<void> {
+  return apiRequest<void>(
+    `/api/v1/admin/orders/${orderId}/resend-delivery`,
+    { method: "POST" },
+  );
+}
+
 export function revokeOrderDownloads(orderId: string): Promise<void> {
   return apiRequest<void>(`/api/v1/admin/orders/${orderId}/revoke`, {
     method: "POST",

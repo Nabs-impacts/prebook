@@ -4,7 +4,7 @@ from math import ceil
 from uuid import UUID, uuid4
 
 from app.models.ebook import Ebook
-from app.models.enums import OrderStatus
+from app.models.enums import FulfillmentStatus, OrderStatus
 from app.models.order import Order
 from app.models.review import Review
 from app.repositories.ebook import EbookListRow
@@ -263,6 +263,18 @@ class InMemoryOrderRepository:
             if order.status is OrderStatus.EXPIRED and order.created_at >= cutoff
         ]
         orders.sort(key=lambda order: (order.created_at, order.id))
+        return orders[:limit]
+
+    async def list_fulfillment_stale(self, cutoff: datetime, limit: int) -> list[Order]:
+        orders = [
+            order
+            for order in self.orders.values()
+            if order.status is OrderStatus.PAID
+            and order.fulfillment_status is FulfillmentStatus.PENDING
+            and order.paid_at is not None
+            and order.paid_at < cutoff
+        ]
+        orders.sort(key=lambda order: (order.paid_at, order.id))
         return orders[:limit]
 
     async def revoke_download_tokens(self, order_id: UUID) -> None:

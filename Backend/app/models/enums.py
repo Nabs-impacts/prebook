@@ -52,6 +52,7 @@ class AdminAuditAction(StrEnum):
     ORDER_REFUNDED = "order_refunded"
     ORDER_RECHECKED = "order_rechecked"
     ORDER_FULFILLMENT_FAILED = "order_fulfillment_failed"
+    ORDER_DELIVERY_RESENT = "order_delivery_resent"
     DOWNLOAD_TOKEN_REGENERATED = "download_token_regenerated"
     DOWNLOAD_TOKENS_REVOKED = "download_tokens_revoked"
     WATERMARK_TRACED = "watermark_traced"

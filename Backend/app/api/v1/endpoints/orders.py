@@ -4,13 +4,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Header, Query, Request, Response, status
 
-from app.core.deps import OrderServiceDep, RequireAdminDep
+from app.core.deps import DownloadServiceDep, OrderServiceDep, RequireAdminDep
 from app.core.request import client_ip
 from app.models.enums import OrderStatus
 from app.repositories.order import OrderAdminFilters
 from app.schemas.order import (
     AdminOrderListResponse,
     AdminOrderRead,
+    OrderClaimRequest,
+    OrderClaimResponse,
     OrderCreate,
     OrderCreateResponse,
     OrderStatusResponse,
@@ -33,6 +35,24 @@ async def create_order(
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> OrderCreateResponse:
     return await service.create_order(payload, idempotency_key, client_ip(request))
+
+
+@public_router.post(
+    "/{public_id}/claim-download",
+    response_model=OrderClaimResponse,
+)
+async def claim_order_download(
+    public_id: UUID,
+    payload: OrderClaimRequest,
+    request: Request,
+    service: DownloadServiceDep,
+) -> OrderClaimResponse:
+    download_url = await service.claim_download(
+        public_id,
+        payload.token,
+        client_ip(request),
+    )
+    return OrderClaimResponse(download_url=download_url)
 
 
 @public_router.get("/{public_id}/status", response_model=OrderStatusResponse)

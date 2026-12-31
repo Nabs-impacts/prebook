@@ -7,6 +7,7 @@ import {
   recheckAdminOrder,
   refundAdminOrder,
   regenerateOrderDownload,
+  resendAdminDelivery,
   revokeOrderDownloads,
   traceWatermark,
 } from "../api/endpoints";
@@ -147,6 +148,25 @@ export function OrdersPage() {
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Régénération impossible.",
+      );
+    }
+  }
+
+  async function handleResendDelivery(orderId: string) {
+    setError(null);
+    setNotice(null);
+    try {
+      await resendAdminDelivery(orderId);
+      setNotice("Livraison renvoyée par email.");
+      const dl = await fetchOrderDownloads(orderId);
+      setDownloads(dl);
+      const detail = await fetchAdminOrder(orderId);
+      setSelectedOrder(detail);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Renvoi de la livraison impossible.",
       );
     }
   }
@@ -303,6 +323,9 @@ export function OrdersPage() {
             <span className={`badge badge-${selectedOrder.status}`}>
               {selectedOrder.status}
             </span>
+            <span className="muted">
+              Livraison : {selectedOrder.fulfillment_status}
+            </span>
             <span>
               Brut :{" "}
               <strong>
@@ -379,13 +402,22 @@ export function OrdersPage() {
                 </button>
               )}
             {selectedOrder.status === "paid" && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void handleRegenerate(selectedOrder.id)}
-              >
-                Régénérer le lien
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => void handleRegenerate(selectedOrder.id)}
+                >
+                  Régénérer le lien
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void handleResendDelivery(selectedOrder.id)}
+                >
+                  Renvoyer
+                </button>
+              </>
             )}
             <button
               type="button"

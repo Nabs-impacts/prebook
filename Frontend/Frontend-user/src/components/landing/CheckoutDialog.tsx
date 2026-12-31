@@ -204,7 +204,11 @@ export function CheckoutDialog({
       }
       sessionStorage.setItem(
         `ebook_order_${created.public_id}`,
-        JSON.stringify({ email: trimmedEmail, ebookTitle: ebook.title }),
+        JSON.stringify({
+          email: trimmedEmail,
+          ebookTitle: ebook.title,
+          ...(created.claim_token ? { claimToken: created.claim_token } : {}),
+        }),
       );
       if (created.payment_url) {
         window.location.assign(created.payment_url);

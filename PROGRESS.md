@@ -31,6 +31,8 @@
 - Page de vente du Frontend utilisateur et pages secondaires (catalogue multi-ebooks, suivi de commande, renvoi, téléchargement, mentions légales, CGV, maintenance) refondues sur le design `plusjamaisperdu.fr` et la maquette `docs/reference/landing-reference.html`.
 - Ebooks gratuits et coupons de réduction implémentés de bout en bout : commande gratuite `provider=free` sans téléphone, anti-doublon par email avec `delivery_email`, CRUD admin des coupons avec audit, validation publique limitée par IP, remises en pourcentage ou montant fixe, `max_uses` verrouillé en transaction, affichage `Gratuit` et code promo dans les deux frontends.
 - Backend coupons et commandes gratuites déployé sur le VPS : commit `8b71469`, migration `c7d4e8f1a2b3` appliquée, API et worker reconstruits et sains, `GET /api/v1/health`, `/api/v1/ready` et `POST /api/v1/coupons/validate` opérationnels.
+- Correctif critique livraison : `fulfill_order` échouait instantanément en production (`TypeError: _max_tries`, paramètre arq invalide passé à `enqueue_job`) — aucun email de commande n'était jamais parti. Bug corrigé, échec SMTP loggé `ERROR`, retry ARQ conservé, `fulfillment_status=FAILED` audité, endpoint admin `resend-delivery` avec bouton « Renvoyer », resend public capable de relancer un fulfillment en attente, et ré-enfilement automatique des commandes payées dont la livraison est bloquée depuis plus de 30 min.
+- Téléchargement unique depuis l'écran de commande : claim token hashé (SHA-256) expirant en 30 min, renvoyé une seule fois à la création, endpoint `claim-download` à consommation atomique émettant un `DownloadToken` à usage unique, bouton « Télécharger mon guide » / « Préparation… » dans le frontend utilisateur, statut `fulfillment_status` exposé dans les réponses de statut et admin.
 
 ## Décisions récentes
 
@@ -53,7 +55,7 @@
 
 ## Validation
 
-- Backend : `pytest` (167 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app`, `pip-audit` sans vulnérabilité connue.
+- Backend : `pytest` (179 réussis, 1 ignoré), `ruff check`, `ruff format --check`, `mypy app`, `pip-audit` sans vulnérabilité connue.
 - Migrations : `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` validés.
 - Build Docker backend validé et `docker-compose.prod.yml` validé.
 - Frontends : `npm run typecheck`, `npm run build`.

@@ -61,6 +61,25 @@ class InMemoryDownloadRepository:
             token.download_count += 1
             return token
 
+    async def consume_claim_token(
+        self,
+        order_id: UUID,
+        token_hash: str,
+        now: datetime,
+    ) -> bool:
+        async with self._lock:
+            order = self.order_repository.orders.get(order_id)
+            if order is None:
+                return False
+            if order.claim_token_hash != token_hash:
+                return False
+            if order.claim_token_used_at is not None:
+                return False
+            if order.claim_token_expires_at is None or order.claim_token_expires_at <= now:
+                return False
+            order.claim_token_used_at = now
+            return True
+
     async def create_token(self, token: DownloadToken) -> DownloadToken:
         token.id = uuid4()
         token.created_at = datetime.now(UTC)

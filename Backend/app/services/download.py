@@ -4,12 +4,14 @@ import re
 import secrets
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from app.core.errors import BadRequestError, ConflictError, NotFoundError, TooManyRequestsError
 from app.core.security import hash_token
+from app.core.text import mask_email
 from app.models.download_event import DownloadEvent
+from app.models.download_token import DownloadToken
 from app.models.enums import AdminAuditAction, FulfillmentStatus, OrderStatus
 from app.models.watermarked_file import WatermarkedFile
 from app.repositories.admin import AdminRepository
@@ -22,6 +24,7 @@ from app.schemas.download import (
     WatermarkTraceResponse,
 )
 from app.services.delivery import DeliveryTokenService
+from app.services.fulfillment import FulfillmentService
 from app.services.storage import StorageBackend
 from app.services.watermark import WatermarkContext, WatermarkService
 
@@ -29,6 +32,7 @@ logger = logging.getLogger("prebook.downloads")
 
 PDF_EXTENSION = ".pdf"
 FILENAME_SAFE_PATTERN = re.compile(r"[^a-zA-Z0-9._-]+")
+CLAIM_DOWNLOAD_TOKEN_TTL = timedelta(minutes=30)
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +73,73 @@ class DownloadService:
         self._presigned_ttl_seconds = presigned_ttl_seconds
         self._max_trace_bytes = max_trace_bytes
         self._ip_hash_salt = ip_hash_salt
+
+    def _fulfillment(self) -> FulfillmentService:
+        return FulfillmentService(
+            self._download_repository,
+            self._admin_repository,
+            self._storage_backend,
+            self._watermark_service,
+            self._token_service,
+        )
+
+    async def claim_download(
+        self,
+        order_id: UUID,
+        token: str,
+        ip: str,
+    ) -> str:
+        attempts = await self._download_rate_limit_repository.hit_download_ip(
+            ip,
+            self._download_rate_limit_window_seconds,
+        )
+        if attempts > self._download_rate_limit_attempts:
+            raise TooManyRequestsError()
+        data = await self._download_repository.get_order_delivery(order_id)
+        if data is None:
+            raise NotFoundError("Commande introuvable.")
+        order = data.order
+        if order.status is not OrderStatus.PAID:
+            raise ConflictError("La commande doit être payée pour télécharger.")
+        now = datetime.now(UTC)
+        if order.claim_token_used_at is not None:
+            raise ConflictError("Ce téléchargement a déjà été utilisé.")
+        if order.claim_token_hash is None or order.claim_token_hash != hash_token(token):
+            raise NotFoundError("Lien de téléchargement invalide.")
+        if order.claim_token_expires_at is None or order.claim_token_expires_at <= now:
+            raise ConflictError("Le lien de téléchargement a expiré.")
+        if order.fulfillment_status is not FulfillmentStatus.DONE:
+            raise ConflictError("Le fichier est encore en préparation.")
+        if await self._download_repository.get_watermarked_file(order.id) is None:
+            raise ConflictError("Le fichier est encore en préparation.")
+        consumed = await self._download_repository.consume_claim_token(
+            order.id,
+            order.claim_token_hash,
+            now,
+        )
+        if not consumed:
+            raise ConflictError("Ce téléchargement a déjà été utilisé.")
+        raw_token = secrets.token_urlsafe(32)
+        await self._download_repository.create_token(
+            DownloadToken(
+                order_id=order.id,
+                token_hash=hash_token(raw_token),
+                expires_at=now + CLAIM_DOWNLOAD_TOKEN_TTL,
+                max_downloads=1,
+                download_count=0,
+            )
+        )
+        await self._download_repository.commit()
+        logger.info(
+            "order_claim_download_issued",
+            extra={
+                "extra_fields": {
+                    "order_id": str(order.id),
+                    "email": mask_email(order.buyer_email),
+                }
+            },
+        )
+        return self._token_service.download_url(raw_token)
 
     async def request_download(
         self,
@@ -138,6 +209,18 @@ class DownloadService:
         if order.buyer_email.strip().lower() != email.strip().lower():
             return
         if order.fulfillment_status is not FulfillmentStatus.DONE:
+            try:
+                await self._fulfillment().fulfill(order.id)
+            except Exception as error:
+                logger.error(
+                    "resend_delivery_fulfillment_failed",
+                    extra={
+                        "extra_fields": {
+                            "order_id": str(order.id),
+                            "error": type(error).__name__,
+                        }
+                    },
+                )
             return
         watermarked = await self._download_repository.get_watermarked_file(order.id)
         if watermarked is None:
@@ -146,6 +229,35 @@ class DownloadService:
         token = await self._token_service.issue_token(order.id)
         await self._download_repository.commit()
         await self._token_service.send_delivery(order, ebook, token)
+
+    async def admin_resend_delivery(
+        self,
+        actor_id: UUID,
+        order_id: UUID,
+        ip: str | None,
+    ) -> None:
+        data = await self._download_repository.get_order_delivery(order_id, for_update=True)
+        if data is None:
+            raise NotFoundError("Commande introuvable.")
+        order, ebook = data.order, data.ebook
+        if order.status is not OrderStatus.PAID:
+            raise ConflictError("La commande doit être payée pour renvoyer la livraison.")
+        if order.fulfillment_status is FulfillmentStatus.DONE:
+            await self._download_repository.revoke_tokens(order.id, datetime.now(UTC))
+            token = await self._token_service.issue_token(order.id)
+            await self._download_repository.commit()
+            await self._token_service.send_delivery(order, ebook, token)
+        else:
+            fulfilled = await self._fulfillment().fulfill(order.id)
+            if not fulfilled:
+                raise ConflictError("La livraison ne peut pas être renvoyée pour cette commande.")
+        await self._admin_repository.add_audit_log(
+            actor_id,
+            AdminAuditAction.ORDER_DELIVERY_RESENT,
+            order.id,
+            ip,
+        )
+        await self._download_repository.commit()
 
     async def list_admin_downloads(self, order_id: UUID) -> AdminOrderDownloadsResponse:
         data = await self._download_repository.get_order_delivery(order_id)

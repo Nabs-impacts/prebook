@@ -69,6 +69,25 @@ class DownloadRepository:
         await self._session.refresh(token)
         return token
 
+    async def consume_claim_token(
+        self,
+        order_id: UUID,
+        token_hash: str,
+        now: datetime,
+    ) -> bool:
+        statement = (
+            update(Order)
+            .where(
+                Order.id == order_id,
+                Order.claim_token_hash == token_hash,
+                Order.claim_token_used_at.is_(None),
+                Order.claim_token_expires_at > now,
+            )
+            .values(claim_token_used_at=now)
+        )
+        result = await self._session.execute(statement)
+        return int(getattr(result, "rowcount", 0) or 0) == 1
+
     async def revoke_tokens(self, order_id: UUID, now: datetime) -> int:
         statement = (
             update(DownloadToken)

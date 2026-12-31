@@ -20,7 +20,6 @@ class ArqTaskQueue:
             await pool.enqueue_job(
                 "fulfill_order",
                 str(order_id),
-                _max_tries=FULFILLMENT_MAX_TRIES,
             )
         finally:
             await pool.aclose()
