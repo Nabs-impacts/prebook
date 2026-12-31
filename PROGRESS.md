@@ -30,6 +30,7 @@
 - Déploiement production documenté : `docker-compose.prod.yml`, Caddy HTTPS, PostgreSQL/Redis non exposés, sauvegardes chiffrées et pipeline CI.
 - Page de vente du Frontend utilisateur et pages secondaires (catalogue multi-ebooks, suivi de commande, renvoi, téléchargement, mentions légales, CGV, maintenance) refondues sur le design `plusjamaisperdu.fr` et la maquette `docs/reference/landing-reference.html`.
 - Ebooks gratuits et coupons de réduction implémentés de bout en bout : commande gratuite `provider=free` sans téléphone, anti-doublon par email avec `delivery_email`, CRUD admin des coupons avec audit, validation publique limitée par IP, remises en pourcentage ou montant fixe, `max_uses` verrouillé en transaction, affichage `Gratuit` et code promo dans les deux frontends.
+- Backend coupons et commandes gratuites déployé sur le VPS : commit `8b71469`, migration `c7d4e8f1a2b3` appliquée, API et worker reconstruits et sains, `GET /api/v1/health`, `/api/v1/ready` et `POST /api/v1/coupons/validate` opérationnels.
 
 ## Décisions récentes
 
