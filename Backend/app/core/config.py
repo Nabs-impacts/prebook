@@ -126,7 +126,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = Field(default=587, ge=1, le=65535)
     SMTP_USERNAME: str | None = None
     SMTP_PASSWORD: str | None = None
-    SMTP_FROM: str = "Prebook <no-reply@prebook.example>"
+    SMTP_FROM: str = "Amoumoune LN <no-reply@prebook.example>"
     SMTP_STARTTLS: bool = True
     SMTP_SSL: bool = False
     SMTP_TIMEOUT_SECONDS: int = Field(default=30, ge=1)
