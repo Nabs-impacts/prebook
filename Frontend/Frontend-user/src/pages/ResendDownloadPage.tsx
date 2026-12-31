@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import { resendDownloadLink } from "../api/endpoints";
+import { EmailInput } from "../components/EmailInput";
 
 export function ResendDownloadPage() {
   const [orderPublicId, setOrderPublicId] = useState("");
@@ -60,13 +61,12 @@ export function ResendDownloadPage() {
 
         <div className="field">
           <label htmlFor="buyer-email">Email d’achat</label>
-          <input
+          <EmailInput
             id="buyer-email"
             className="input"
-            type="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onValueChange={setEmail}
             placeholder="toi@exemple.com"
           />
         </div>

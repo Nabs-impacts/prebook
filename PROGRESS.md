@@ -36,6 +36,7 @@
 - Correctif et fonctionnalité déployés en production : commit `11b2411`, migration `d8e9f0a1b2c3` appliquée, API/worker reconstruits et sains. La commande `90d59f79` a été livrée automatiquement par la réconciliation (email SMTP accepté, `order_fulfilled`, PDF watermarké et jeton émis). Reste à déployer les frontends sur Vercel pour activer le bouton de téléchargement unique.
 - Expéditeur email renommé `Amoumoune LN <no-reply@tenora-digital.store>` (commit `3394bea`, redéployé) ; DNS `tenora-digital.store` authentifié pour Brevo (SPF `include:spf.brevo.com`, DKIM `brevo1`/`brevo2`, DMARC `p=none`) — les emails de commande arrivent désormais en boîte de réception.
 - Frontend utilisateur : le bouton d'en-tête « Recevoir gratuitement » / « Trouver ma voie » est remplacé partout par « Retrouver mon lien » vers `/downloads/resend` (libellé identique sur la page de vente et les pages standard) ; emojis et symboles décoratifs remplacés par des icônes Lucide (`lucide-react@1.96.0`) ; sections sous la ligne de flottaison chargées en `React.lazy` (code-splitting Vite) sans perte visuelle.
+- Suggestion de correction d'email dans les trois formulaires (checkout, « Retrouver mon lien », renvoi sur la page de commande) : fonction pure `suggestEmailCorrection` (distance de Damerau-Levenshtein, seuil strict, domaines courants FR/intl), composant `EmailInput` affichant « Tu voulais dire … ? » au blur, correction uniquement au clic, sans bloquer l'envoi ni révéler l'existence d'un compte.
 
 ## Décisions récentes
 

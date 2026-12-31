@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { EmailInput } from "../components/EmailInput";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
@@ -387,13 +388,12 @@ export function OrderStatusPage() {
                     ? "Email utilisé pour la commande"
                     : "Email utilisé lors de l’achat"}
                 </label>
-                <input
+                <EmailInput
                   id="resend-email"
                   className="input"
-                  type="email"
                   required
                   value={resendEmail}
-                  onChange={(e) => setResendEmail(e.target.value)}
+                  onValueChange={setResendEmail}
                   placeholder="toi@exemple.com"
                 />
               </div>

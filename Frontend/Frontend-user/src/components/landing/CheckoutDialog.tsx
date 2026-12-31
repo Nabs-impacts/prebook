@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmailInput } from "../EmailInput";
 import { createOrder, validateCoupon } from "../../api/endpoints";
 import type { LandingCheckout } from "../../content/landing";
 import { formatPrice } from "../../lib/format";
@@ -341,13 +342,12 @@ export function CheckoutDialog({
 
           <div className="checkout-field">
             <label htmlFor="checkout-email">{content.emailLabel}</label>
-            <input
+            <EmailInput
               id="checkout-email"
-              type="email"
               required
               autoComplete="email"
               value={buyerEmail}
-              onChange={(event) => setBuyerEmail(event.target.value)}
+              onValueChange={setBuyerEmail}
               placeholder={content.emailPlaceholder}
             />
           </div>
