@@ -33,6 +33,7 @@
 - Backend coupons et commandes gratuites déployé sur le VPS : commit `8b71469`, migration `c7d4e8f1a2b3` appliquée, API et worker reconstruits et sains, `GET /api/v1/health`, `/api/v1/ready` et `POST /api/v1/coupons/validate` opérationnels.
 - Correctif critique livraison : `fulfill_order` échouait instantanément en production (`TypeError: _max_tries`, paramètre arq invalide passé à `enqueue_job`) — aucun email de commande n'était jamais parti. Bug corrigé, échec SMTP loggé `ERROR`, retry ARQ conservé, `fulfillment_status=FAILED` audité, endpoint admin `resend-delivery` avec bouton « Renvoyer », resend public capable de relancer un fulfillment en attente, et ré-enfilement automatique des commandes payées dont la livraison est bloquée depuis plus de 30 min.
 - Téléchargement unique depuis l'écran de commande : claim token hashé (SHA-256) expirant en 30 min, renvoyé une seule fois à la création, endpoint `claim-download` à consommation atomique émettant un `DownloadToken` à usage unique, bouton « Télécharger mon guide » / « Préparation… » dans le frontend utilisateur, statut `fulfillment_status` exposé dans les réponses de statut et admin.
+- Correctif et fonctionnalité déployés en production : commit `11b2411`, migration `d8e9f0a1b2c3` appliquée, API/worker reconstruits et sains. La commande `90d59f79` a été livrée automatiquement par la réconciliation (email SMTP accepté, `order_fulfilled`, PDF watermarké et jeton émis). Reste à déployer les frontends sur Vercel pour activer le bouton de téléchargement unique.
 
 ## Décisions récentes
 
