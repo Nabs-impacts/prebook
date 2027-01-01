@@ -212,8 +212,8 @@ export const provisionalLandingContent: LandingContent = {
       [{ text: "QUOI FAIRE ?", highlight: true }],
     ],
     subtitleLines: [
-      "En 1 heure, découvre comment trouver TA voie,",
-      "celle où tu prendras enfin du plaisir à avancer.",
+      "Et si je te disais qu'il n'est pas trop tard et qu'avec,",
+      "1 heure de ton temps et 35 pages tu peux changer ta vie.",
     ],
     bullets: [
       { icon: "target", label: "Un seul livre" },
@@ -256,7 +256,7 @@ export const provisionalLandingContent: LandingContent = {
         icon: "map",
         title: "Un plan d’action",
         description: [
-          { text: "Un plan clair pour sortir du doute et trouver ta voie " },
+          { text: "Un plan clair pour reprendre ta vie en main " },
           { text: "en 30 jours.", emphasis: true },
         ],
         value: "20 000 FCFA",
@@ -265,8 +265,8 @@ export const provisionalLandingContent: LandingContent = {
         icon: "flask",
         title: "Le protocole",
         description: [
-          { text: "6 activités qui te permettront d’en savoir plus sur toi, " },
-          { text: "ce que tu aimes.", emphasis: true },
+          { text: "Des methodes, des strategies et des raccourcis qui te permettront d'" },
+          { text: "eclater tes barrieres morales.", emphasis: true },
         ],
         value: "30 000 FCFA",
       },
@@ -406,19 +406,19 @@ export const provisionalLandingContent: LandingContent = {
   },
   strongMessage: {
     titleLines: [
-      [{ text: "Oublie la discipline" }],
+      [{ text: "Oublie tout ce" }],
       [{ text: "que tu connais !", highlight: true }],
     ],
     paragraphs: [
       [
-        { text: "Ceux qui réussissent ne sont " },
-        { text: "pas ceux qui souffrent le plus.", emphasis: true },
+        { text: "Aujourd'hui dans nos sociétés, " },
+        { text: "il est très difficile pour quelqu'un, au vu de son éducation, de vivre sa vie comme il le souhaite..", emphasis: true },
       ],
       [
-        { text: "Ce sont ceux qui prennent " },
-        { text: "tellement de plaisir", emphasis: true },
-        { text: " qu’ils ne voient plus l’effort " },
-        { text: "comme un sacrifice.", emphasis: true },
+        { text: "On fait face à " },
+        { text: "des préjugés, de la stigmatisation", emphasis: true },
+        { text: " et par dessus tout une pression incroyable pour suivre un parcours déjà tracé par des gens qui sont " },
+        { text: "inconscients des nouvelles réalités.", emphasis: true },
       ],
       [
         { text: "Tu as le choix :", emphasis: true, icon: "scale" },
@@ -435,9 +435,9 @@ export const provisionalLandingContent: LandingContent = {
     title: "Tes questions.",
     items: [
       {
-        question: "Et si ça ne me convient pas ?",
+        question: "Et si je veux un remboursement ?",
         answer:
-          "Si tu n’es pas convaincu, tu peux demander un remboursement sous 7 jours et on règle ça rapidement.",
+          "Si tu as besoin d'un remboursement tu peux le demander par whatsapp +227 82 19 86 85 et notre equipe examinera la demande.",
       },
       {
         question: "Où est l’arnaque ?",
@@ -482,7 +482,7 @@ export const provisionalLandingContent: LandingContent = {
       {
         question: "C’est quel format ?",
         answer:
-          "Un guide PDF personnalisé, clair et structuré, lisible sur téléphone, tablette ou ordinateur, avec le plan d’action et les conseils pratiques.",
+          "C'est un pdf ma couille!!!!",
       },
     ],
   },
