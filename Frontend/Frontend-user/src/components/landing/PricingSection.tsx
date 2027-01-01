@@ -42,19 +42,14 @@ export function PricingSection({
     >
       <div className="pricing-card">
         <div className="pricing-brand-row">
-          <svg
+          <img
             className="pricing-star-mark"
+            src="/favicon.svg"
             width="30"
             height="30"
-            viewBox="0 0 120 124"
-            aria-hidden="true"
+            alt=""
             data-brand={brandMark}
-          >
-            <path
-              d="M60 6 L75 42 L114 45 L84 70 L94 108 L60 87 L26 108 L36 70 L6 45 L45 42 Z"
-              fill="#f7b500"
-            />
-          </svg>
+          />
           <h2 className="pricing-product-name" id="pricing-title">
             {productName}
           </h2>
