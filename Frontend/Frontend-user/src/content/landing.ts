@@ -208,7 +208,7 @@ export const provisionalLandingContent: LandingContent = {
     titleLines: [
       [{ text: "TU VIS UNE VIE QUE" }],
       [{ text: "TU" }, { text: "N'AIMES PAS", highlight: true }, { text: "," }],
-      [{ text: "DE NE PAS SAVOIR" }],
+      [{ text: "TU NE SAIS PAS" }],
       [{ text: "QUOI FAIRE ?", highlight: true }],
     ],
     subtitleLines: [
